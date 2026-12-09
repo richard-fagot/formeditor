@@ -1,0 +1,734 @@
+{
+  "formatVersion": 15,
+  "kind": "questionnaire",
+  "id": "q_declaration",
+  "key": "declaration_sinistre",
+  "title": {
+    "fr": "Déclaration de sinistre",
+    "en": "Claim declaration"
+  },
+  "description": "Déclaration d'un sinistre par un adhérent connecté.",
+  "version": "1.0.5",
+  "status": "draft",
+  "libraryVersions": {
+    "lq_date_sinistre": {
+      "version": "1.0.0",
+      "status": "validated"
+    },
+    "blk_identite_tiers": {
+      "version": "1.1.0",
+      "status": "validated"
+    },
+    "lq_telephone": {
+      "version": "1.0.0",
+      "status": "validated"
+    }
+  },
+  "start": "n_intro",
+  "nodes": [
+    {
+      "kind": "info",
+      "id": "n_intro",
+      "title": {
+        "fr": "Déclarer un sinistre",
+        "en": "Declare a claim"
+      },
+      "text": {
+        "fr": "Bonjour {sys.nom_assure}, ce questionnaire prend environ cinq minutes.",
+        "en": "Hello {sys.nom_assure}, this form takes about five minutes."
+      }
+    },
+    {
+      "kind": "end",
+      "id": "n_fin_resilie",
+      "title": {
+        "fr": "Contrat inactif",
+        "en": "Inactive contract"
+      },
+      "message": {
+        "fr": "Votre contrat n'est plus en vigueur : contactez votre conseiller.",
+        "en": "Your contract is no longer active: please contact your advisor."
+      },
+      "outcome": "ineligible"
+    },
+    {
+      "kind": "question",
+      "id": "n_type",
+      "key": "type_sinistre",
+      "label": {
+        "fr": "Quel type de sinistre déclarez-vous ?",
+        "en": "What type of claim are you declaring?"
+      },
+      "type": "single",
+      "required": true,
+      "options": [
+        {
+          "value": "degat_eaux",
+          "label": {
+            "fr": "Dégât des eaux",
+            "en": "Water damage"
+          }
+        },
+        {
+          "value": "vol",
+          "label": {
+            "fr": "Vol",
+            "en": "Theft"
+          }
+        },
+        {
+          "value": "accident",
+          "label": {
+            "fr": "Accident corporel",
+            "en": "Bodily injury"
+          }
+        },
+        {
+          "value": "bris_materiel",
+          "label": {
+            "fr": "Bris de matériel associatif",
+            "en": "Association equipment damage"
+          },
+          "when": "sys.type_adherent in ['ud', 'amicale']"
+        }
+      ],
+      "other": {
+        "label": {
+          "fr": "Autre (préciser)",
+          "en": "Other (specify)"
+        },
+        "detailRequired": true
+      }
+    },
+    {
+      "kind": "redirect",
+      "id": "n_renvoi",
+      "description": "Bris de matériel associatif : relève d'une demande de remboursement, pas d'une déclaration de sinistre (EVO-024).",
+      "title": {
+        "fr": "Ce n'est pas la bonne déclaration",
+        "en": "This is not the right claim"
+      },
+      "text": {
+        "fr": "Le bris de matériel associatif se déclare par une demande de remboursement.",
+        "en": "Association equipment damage is claimed through a reimbursement request."
+      },
+      "buttons": [
+        {
+          "label": {
+            "fr": "Faire plutôt une demande de remboursement",
+            "en": "Make a reimbursement request instead"
+          },
+          "target": {
+            "questionnaire": "q_remboursement",
+            "prefill": true,
+            "replace": true
+          }
+        },
+        {
+          "label": {
+            "fr": "Rectifier le type de sinistre",
+            "en": "Correct the type of claim"
+          },
+          "target": {
+            "node": "n_type"
+          }
+        }
+      ],
+      "finishLabel": {
+        "fr": "Abandonner",
+        "en": "Give up"
+      }
+    },
+    {
+      "kind": "end",
+      "id": "n_fin_renvoi",
+      "title": {
+        "fr": "Déclaration abandonnée",
+        "en": "Claim abandoned"
+      },
+      "message": {
+        "fr": "Votre déclaration n'a pas été envoyée.",
+        "en": "Your claim has not been sent."
+      },
+      "outcome": "redirected"
+    },
+    {
+      "kind": "question",
+      "id": "n_date",
+      "ref": "lq_date_sinistre"
+    },
+    {
+      "kind": "question",
+      "id": "n_lien",
+      "key": "sinistre_lie",
+      "label": {
+        "fr": "Ce sinistre est-il lié à un sinistre déjà déclaré ?",
+        "en": "Is this claim related to a previous one?"
+      },
+      "type": "single",
+      "required": true,
+      "options": [
+        {
+          "from": "sys.sinistres",
+          "label": "date & ' — ' & nature",
+          "value": "id"
+        },
+        {
+          "value": "aucun",
+          "label": {
+            "fr": "Non, aucun",
+            "en": "No"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "question",
+      "id": "n_victimes",
+      "key": "victimes",
+      "label": {
+        "fr": "Personnes blessées",
+        "en": "Injured people"
+      },
+      "type": "structure",
+      "required": true,
+      "repeat": {
+        "min": 1,
+        "max": 10,
+        "addLabel": {
+          "fr": "Ajouter une victime",
+          "en": "Add a victim"
+        }
+      },
+      "fields": [
+        {
+          "id": "f_prenom",
+          "key": "prenom",
+          "label": {
+            "fr": "Prénom",
+            "en": "First name"
+          },
+          "type": "text",
+          "required": true
+        },
+        {
+          "id": "f_nom",
+          "key": "nom",
+          "label": {
+            "fr": "Nom",
+            "en": "Last name"
+          },
+          "type": "text",
+          "required": true,
+          "suggestions": "$substringAfter(sys.nom_assure, ' ')"
+        },
+        {
+          "id": "f_naissance",
+          "key": "date_naissance",
+          "label": {
+            "fr": "Date de naissance de {prenom}",
+            "en": "{prenom}'s date of birth"
+          },
+          "type": "date",
+          "max": "$today()",
+          "constraints": [
+            {
+              "rule": "$age(date_naissance) < 120",
+              "message": {
+                "fr": "Date de naissance improbable.",
+                "en": "Unlikely date of birth."
+              }
+            }
+          ]
+        },
+        {
+          "id": "f_hospitalise",
+          "key": "hospitalise",
+          "label": {
+            "fr": "Hospitalisé ?",
+            "en": "Hospitalised?"
+          },
+          "type": "boolean",
+          "required": true
+        },
+        {
+          "id": "f_duree",
+          "key": "duree_hospitalisation",
+          "label": {
+            "fr": "Durée d'hospitalisation",
+            "en": "Length of stay"
+          },
+          "type": "number",
+          "numberKind": "natural",
+          "unit": {
+            "fr": "jours",
+            "en": "days"
+          },
+          "when": "hospitalise = true",
+          "constraints": [
+            {
+              "rule": "duree_hospitalisation <= 365",
+              "message": {
+                "fr": "Au plus 365 jours.",
+                "en": "365 days at most."
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "kind": "question",
+      "id": "n_qualite",
+      "key": "qualite_declarant",
+      "label": {
+        "fr": "À quel titre déclarez-vous ce sinistre ?",
+        "en": "In what capacity are you reporting this claim?"
+      },
+      "type": "single",
+      "required": true,
+      "options": [
+        {
+          "group": {
+            "fr": "Victime directe",
+            "en": "Direct victim"
+          },
+          "code": "SC",
+          "options": [
+            {
+              "value": "conjoint",
+              "label": {
+                "fr": "Conjoint",
+                "en": "Spouse"
+              }
+            },
+            {
+              "value": "enfant",
+              "label": {
+                "fr": "Enfant",
+                "en": "Child"
+              }
+            }
+          ]
+        },
+        {
+          "group": {
+            "fr": "Ayant droit",
+            "en": "Beneficiary"
+          },
+          "options": [
+            {
+              "value": "conjoint",
+              "label": {
+                "fr": "Conjoint",
+                "en": "Spouse"
+              }
+            },
+            {
+              "value": "ascendant",
+              "label": {
+                "fr": "Ascendant",
+                "en": "Parent"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "kind": "info",
+      "id": "n_ayant_droit",
+      "title": {
+        "fr": "Justificatif",
+        "en": "Supporting document"
+      },
+      "text": {
+        "fr": "Vous déclarez en tant qu'ayant droit (groupe « {qualite_declarant.groupe} ») : un justificatif de votre qualité vous sera demandé.",
+        "en": "You are reporting as a beneficiary (group “{qualite_declarant.groupe}”): proof of your status will be requested."
+      }
+    },
+    {
+      "kind": "question",
+      "id": "n_montant",
+      "key": "montant_estime",
+      "label": {
+        "variants": [
+          {
+            "when": "type_sinistre = 'vol'",
+            "text": {
+              "fr": "Valeur estimée des biens volés",
+              "en": "Estimated value of stolen goods"
+            }
+          }
+        ],
+        "otherwise": {
+          "fr": "Montant estimé des dommages",
+          "en": "Estimated amount of damage"
+        }
+      },
+      "help": {
+        "variants": [
+          {
+            "when": "$exists(victimes[hospitalise])",
+            "text": {
+              "fr": "Incluez les frais médicaux des {$count(victimes[hospitalise])} personne(s) hospitalisée(s).",
+              "en": "Include the medical costs of the {$count(victimes[hospitalise])} hospitalised person(s)."
+            }
+          }
+        ],
+        "otherwise": {
+          "fr": "Estimation hors taxes, en euros.",
+          "en": "Estimate excluding tax, in euros."
+        }
+      },
+      "type": "number",
+      "required": true,
+      "numberKind": "real",
+      "min": 0,
+      "decimals": 2,
+      "unit": {
+        "fr": "€",
+        "en": "€"
+      },
+      "dontKnow": {
+        "label": {
+          "fr": "Je ne sais pas encore",
+          "en": "I don't know yet"
+        }
+      }
+    },
+    {
+      "kind": "info",
+      "id": "n_expertise",
+      "title": {
+        "fr": "Expertise",
+        "en": "Expert assessment"
+      },
+      "text": {
+        "fr": "Au-delà de {sys.plafond_expertise} €, un expert vous contactera avant le {$addDays($today(), 2)}.",
+        "en": "Above {sys.plafond_expertise} €, an expert will contact you before {$addDays($today(), 2)}."
+      }
+    },
+    {
+      "kind": "question",
+      "id": "n_tiers",
+      "key": "tiers_implique",
+      "label": {
+        "fr": "Un tiers est-il impliqué ?",
+        "en": "Is a third party involved?"
+      },
+      "type": "boolean",
+      "required": true,
+      "default": false
+    },
+    {
+      "kind": "fragment",
+      "id": "n_bloc_tiers",
+      "ref": "blk_identite_tiers",
+      "alias": "tiers"
+    },
+    {
+      "kind": "info",
+      "id": "n_tiers_inconnu",
+      "text": {
+        "fr": "Sans l'assureur de {tiers.nom}, le recours sera plus long.",
+        "en": "Without {tiers.nom}'s insurer, recovery will take longer."
+      }
+    },
+    {
+      "kind": "question",
+      "id": "n_circonstances",
+      "key": "circonstances",
+      "label": {
+        "fr": "Décrivez les circonstances",
+        "en": "Describe the circumstances"
+      },
+      "help": {
+        "variants": [
+          {
+            "when": "type_sinistre = 'other'",
+            "text": {
+              "fr": "Décrivez ce sinistre ({type_sinistre_other}) : lieu, heure, déroulement.",
+              "en": "Describe this claim ({type_sinistre_other}): place, time, sequence of events."
+            }
+          },
+          {
+            "when": "$daysBetween(date_sinistre, $today()) > 5",
+            "text": {
+              "fr": "Lieu, heure, déroulement, et pourquoi la déclaration intervient {$daysBetween(date_sinistre, $today())} jours après les faits.",
+              "en": "Place, time, sequence of events, and why the claim comes {$daysBetween(date_sinistre, $today())} days later."
+            }
+          }
+        ],
+        "otherwise": {
+          "fr": "Lieu, heure, déroulement.",
+          "en": "Place, time, sequence of events."
+        }
+      },
+      "type": "text",
+      "required": "montant_estime > sys.plafond_expertise or tiers_implique = true or type_sinistre = 'other'",
+      "multiline": true,
+      "minLength": 20,
+      "maxLength": 2000
+    },
+    {
+      "kind": "question",
+      "id": "n_canaux",
+      "key": "canaux_contact",
+      "label": {
+        "fr": "Comment souhaitez-vous être recontacté ?",
+        "en": "How would you like to be contacted?"
+      },
+      "type": "multiple",
+      "required": true,
+      "minSelected": 1,
+      "options": [
+        {
+          "value": "email",
+          "label": {
+            "fr": "Courriel",
+            "en": "Email"
+          }
+        },
+        {
+          "value": "telephone",
+          "label": {
+            "fr": "Téléphone",
+            "en": "Phone"
+          }
+        },
+        {
+          "value": "courrier",
+          "label": {
+            "fr": "Courrier",
+            "en": "Mail"
+          }
+        }
+      ],
+      "other": {
+        "label": {
+          "fr": "Autre moyen (préciser)",
+          "en": "Other means (specify)"
+        }
+      },
+      "dontKnow": {}
+    },
+    {
+      "kind": "question",
+      "id": "n_tel",
+      "ref": "lq_telephone",
+      "label": {
+        "fr": "Numéro où vous joindre",
+        "en": "Number to reach you"
+      }
+    },
+    {
+      "kind": "summary",
+      "id": "n_synthese",
+      "title": {
+        "fr": "Récapitulatif",
+        "en": "Summary"
+      }
+    },
+    {
+      "kind": "question",
+      "id": "n_confirmation",
+      "key": "confirmation",
+      "label": {
+        "fr": "Ces informations sont-elles exactes ?",
+        "en": "Is this information correct?"
+      },
+      "type": "boolean",
+      "required": true,
+      "labelSet": "ls_confirmation"
+    },
+    {
+      "kind": "end",
+      "id": "n_fin",
+      "title": {
+        "fr": "Déclaration enregistrée",
+        "en": "Claim registered"
+      },
+      "message": {
+        "variants": [
+          {
+            "when": "tiers_implique = true and $exists(tiers.compagnie)",
+            "text": {
+              "fr": "Merci. Nous engageons un recours auprès de {tiers.compagnie}.",
+              "en": "Thank you. We will claim against {tiers.compagnie}."
+            }
+          }
+        ],
+        "otherwise": {
+          "fr": "Merci, votre déclaration est enregistrée.",
+          "en": "Thank you, your claim is registered."
+        }
+      },
+      "outcome": "submitted"
+    }
+  ],
+  "edges": [
+    {
+      "id": "e_intro_resilie",
+      "from": "n_intro",
+      "to": "n_fin_resilie",
+      "when": "sys.contrat_actif = false"
+    },
+    {
+      "id": "e_intro_type",
+      "from": "n_intro",
+      "to": "n_type"
+    },
+    {
+      "id": "e_type_renvoi",
+      "from": "n_type",
+      "to": "n_renvoi",
+      "when": "type_sinistre = 'bris_materiel'",
+      "caption": "Bris de matériel"
+    },
+    {
+      "id": "e_renvoi_fin",
+      "from": "n_renvoi",
+      "to": "n_fin_renvoi"
+    },
+    {
+      "id": "e_type_date",
+      "from": "n_type",
+      "to": "n_date"
+    },
+    {
+      "id": "e_date_lien",
+      "from": "n_date",
+      "to": "n_lien",
+      "when": "$count(sys.sinistres[date <= $$.date_sinistre]) > 0"
+    },
+    {
+      "id": "e_date_victimes",
+      "from": "n_date",
+      "to": "n_victimes",
+      "when": "type_sinistre = 'accident'"
+    },
+    {
+      "id": "e_date_montant",
+      "from": "n_date",
+      "to": "n_montant"
+    },
+    {
+      "id": "e_lien_victimes",
+      "from": "n_lien",
+      "to": "n_victimes",
+      "when": "type_sinistre = 'accident'"
+    },
+    {
+      "id": "e_lien_montant",
+      "from": "n_lien",
+      "to": "n_montant"
+    },
+    {
+      "id": "e_victimes_qualite",
+      "from": "n_victimes",
+      "to": "n_qualite"
+    },
+    {
+      "id": "e_qualite_ayant_droit",
+      "from": "n_qualite",
+      "to": "n_ayant_droit",
+      "when": "qualite_declarant.groupe = 'Ayant droit'",
+      "caption": "Déclarant ayant droit"
+    },
+    {
+      "id": "e_qualite_montant",
+      "from": "n_qualite",
+      "to": "n_montant",
+      "caption": "Sinon"
+    },
+    {
+      "id": "e_ayant_droit_montant",
+      "from": "n_ayant_droit",
+      "to": "n_montant"
+    },
+    {
+      "id": "e_montant_expertise",
+      "from": "n_montant",
+      "to": "n_expertise",
+      "when": "montant_estime > sys.plafond_expertise or montant_estime.nsp"
+    },
+    {
+      "id": "e_montant_tiers",
+      "from": "n_montant",
+      "to": "n_tiers"
+    },
+    {
+      "id": "e_expertise_tiers",
+      "from": "n_expertise",
+      "to": "n_tiers"
+    },
+    {
+      "id": "e_tiers_bloc",
+      "from": "n_tiers",
+      "to": "n_bloc_tiers",
+      "when": "tiers_implique = true"
+    },
+    {
+      "id": "e_tiers_circonstances",
+      "from": "n_tiers",
+      "to": "n_circonstances"
+    },
+    {
+      "id": "e_bloc_identifie",
+      "from": "n_bloc_tiers",
+      "to": "n_circonstances",
+      "exit": "identifie"
+    },
+    {
+      "id": "e_bloc_non_identifie",
+      "from": "n_bloc_tiers",
+      "to": "n_tiers_inconnu",
+      "exit": "non_identifie",
+      "caption": "Tiers non identifié"
+    },
+    {
+      "id": "e_inconnu_circonstances",
+      "from": "n_tiers_inconnu",
+      "to": "n_circonstances"
+    },
+    {
+      "id": "e_circonstances_canaux",
+      "from": "n_circonstances",
+      "to": "n_canaux"
+    },
+    {
+      "id": "e_canaux_tel",
+      "from": "n_canaux",
+      "to": "n_tel",
+      "when": "'telephone' in canaux_contact"
+    },
+    {
+      "id": "e_canaux_synthese",
+      "from": "n_canaux",
+      "to": "n_synthese"
+    },
+    {
+      "id": "e_tel_synthese",
+      "from": "n_tel",
+      "to": "n_synthese"
+    },
+    {
+      "id": "e_synthese_confirmation",
+      "from": "n_synthese",
+      "to": "n_confirmation"
+    },
+    {
+      "id": "e_confirmation_retour",
+      "from": "n_confirmation",
+      "to": "n_type",
+      "when": "confirmation = false",
+      "description": "Boucle : l’adhérent corrige sa déclaration ; les nouvelles réponses remplacent les précédentes."
+    },
+    {
+      "id": "e_confirmation_fin",
+      "from": "n_confirmation",
+      "to": "n_fin"
+    }
+  ]
+}

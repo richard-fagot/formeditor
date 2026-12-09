@@ -8,4 +8,3 @@ coverage/
 .env.*
 test-results/
 playwright-report/
-kit-dev/
