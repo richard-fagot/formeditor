@@ -67,14 +67,31 @@ Partie de l'inventaire : index, état au commit et conventions dans `docs/EXISTA
 **Comportement observable**
 - Logo « Q » ; champ du nom du projet (modifiable en place) ; indicateur « Modifications non exportées » (ambre) /
   « Tout est exporté » (vert).
-- Boutons, dans cet ordre : Nouveau projet, Ouvrir / importer…, Exporter (bundle), icône « Exporter les fichiers
-  unitaires ». Aucune icône d'ouverture de l'exemple (retirée par EVO-026).
-- À droite : sélecteur de la langue du contenu (langues du projet), sélecteur de la langue de l'interface (`fr`, `en`),
-  bouton engrenage (Paramètres), bouton « Palette de commandes » avec `Ctrl+K` affiché en dur.
+- Après l'indicateur : menu « Fichier » puis menu « Questionnaire » (EVO-030). Plus aucun bouton isolé Nouveau projet,
+  Ouvrir / importer…, Exporter ni Exporter les fichiers unitaires.
+- Menu « Fichier » (`MenuButton`, `data-testid="menu-file"`), items dans l'ordre : « Nouveau » (`questionnaire.new`),
+  « Nouveau projet » (`project.new`), « Importer » (`project.open`), « Exporter le bundle » (`project.export`),
+  « Exporter les fichiers unitaires » (`project.exportFiles`).
+- Menu « Questionnaire » (`QuestionnaireMenu`, `menu-questionnaire`) : un item par questionnaire du projet, ouvert ou fermé,
+  dans l'ordre du projet, libellé = titre seul (langue du contenu, sinon langue par défaut, sinon clé), sans marqueur « Validé »
+  ni étiquette. Choisir un item exécute `tab.show` `q:<id>` (rouvre l'onglet s'il est fermé, sinon l'active). Clic droit sur
+  un item : le menu se ferme et un menu contextuel propose « Dupliquer » (`questionnaire.duplicate`) et « Supprimer »
+  (`questionnaire.delete`) sur ce questionnaire. Les items sont recalculés à chaque ouverture.
+- À droite, avant les sélecteurs de langue : menu « Outils » (`menu-tools`), items « Bibliothèque » (avec pastille
+  `UnusedTotal`), « État du système », « Commentaires », « Paramètres » (`tab.library`, `tab.system`, `tab.comments`,
+  `tab.settings`). Le bouton « Outils » porte lui aussi la pastille des éléments inutilisés tant que l'onglet Bibliothèque n'est pas ouvert.
+- Puis sélecteur de la langue du contenu (langues du projet), sélecteur de la langue de l'interface (`fr`, `en`),
+  bouton « Palette de commandes » avec `Ctrl+K` affiché en dur. Plus d'engrenage Paramètres. Aucune icône d'ouverture de l'exemple (EVO-026).
+- Chaque menu est un `MenuButton` (`src/ui-kit/MenuButton.tsx`, ▾ à droite) : s'ouvre au clic, Entrée, Espace (bouton natif) ou
+  flèche bas, sous le bouton ; `aria-haspopup="menu"`, `aria-expanded`. Le menu est un `ContextMenu` : focus sur le premier item
+  actif à l'ouverture, flèches haut/bas circulaires, Début, Fin ; Échap, clic extérieur (hors du bouton, qui referme lui-même) ou
+  choix le ferment ; le focus revient à l'élément précédent. Hauteur limitée à la fenêtre (défilement vertical).
+- Libellés dans `src/app/i18n/messages-menus.ts` (`menu.*`, `tabs.scrollLeft/Right`), français et anglais.
 
 **Règles de gestion et validations**
-- Chaque bouton/sélecteur appelle une commande (`runCommand`) : `project.rename`, `project.new`, `project.open`,
-  `project.export`, `project.exportFiles`, `lang.content`, `lang.ui`, `tab.settings`, `palette.open`.
+- Chaque bouton/sélecteur/item appelle une commande (`runCommand`) : `project.rename`, `questionnaire.new`, `project.new`, `project.open`,
+  `project.export`, `project.exportFiles`, `tab.show`, `questionnaire.duplicate`, `questionnaire.delete`, `tab.library`, `tab.system`,
+  `tab.comments`, `tab.settings`, `lang.content`, `lang.ui`, `palette.open`. Le catalogue n'a pas changé.
 - Le renommage du projet est un point d'historique de la portée `project`, frappes regroupées (clé `name`, fenêtre 1,5 s).
 - `dirty` passe à vrai à toute modification avec historique (`edit`, `transact`, `silent`, annuler/rétablir) ; repasse à
   faux à l'export (bundle ou fichiers).
@@ -82,8 +99,11 @@ Partie de l'inventaire : index, état au commit et conventions dans `docs/EXISTA
 **Cas limites gérés**
 - Nom de projet vide accepté (le nom de fichier exporté devient `projet.bundle.json` via `slug`).
 - Le libellé `Ctrl+K` du bouton n'est pas mis à jour si le raccourci est personnalisé (texte en dur).
+- Sans clic droit prévu (`onContextMenu` absent), un item de `ContextMenu` ignore le clic droit ; le menu des items « Fichier » et « Outils » n'en a pas.
+- Un titre de questionnaire absent dans les deux langues retombe sur la clé.
 
-**Références** : `src/ui/shell/TopBar.tsx:8-52` (boutons l.29-32), `src/app/commands/edit-commands.ts:101-104`, `src/app/commands/files.ts:30-31`,
+**Références** : `src/ui/shell/TopBar.tsx:1-65` (menus l.33-40, 43-50), `src/ui/shell/QuestionnaireMenu.tsx:1-34`, `src/ui-kit/MenuButton.tsx:1-41`,
+`src/ui-kit/ContextMenu.tsx:1-80`, `src/app/i18n/messages-menus.ts`, `src/app/commands/edit-commands.ts:101-104`, `src/app/commands/files.ts:30-31`,
 `src/app/store/history.ts:26` (`COALESCE_MS = 1500`).
 
 ---
@@ -91,26 +111,29 @@ Partie de l'inventaire : index, état au commit et conventions dans `docs/EXISTA
 ### Onglets (`Tabs`) et navigation entre onglets
 
 **Comportement observable**
-- Onglets ouverts dans l'ordre d'ouverture : questionnaires (titre dans la langue du contenu, sinon langue par défaut,
-  sinon clé), fragments (icône ambre, titre du fragment), Bibliothèque, État du système, Paramètres, Commentaires.
+- Bande d'onglets (`role="tablist"`, `data-testid="tab-strip"`) : onglets ouverts seulement, dans l'ordre d'ouverture : questionnaires
+  (titre dans la langue du contenu, sinon langue par défaut, sinon clé), fragments (icône ambre, titre du fragment), Bibliothèque,
+  État du système, Paramètres, Commentaires. Plus de bouton « + », de boutons de réouverture des questionnaires fermés ni de liens
+  « Bibliothèque », « État du système », « Commentaires » (EVO-030) : ouvrir ou créer passe par les menus de la barre de projet.
 - Croix de fermeture visible au survol seulement.
-- Bouton « + » : nouveau questionnaire.
-- Questionnaires fermés : listés en petits boutons grisés après le « + » (clic = rouvrir).
-- À droite : liens « Bibliothèque », « État du système », « Commentaires » tant que l'onglet correspondant n'est pas ouvert.
-- Marqueur « Validé » (icône + texte, date de validation en infobulle) sur l'onglet ou le bouton de réouverture d'un
-  questionnaire validé (EVO-015).
-- Pastille ambre du nombre total d'éléments de bibliothèque inutilisés (`UnusedTotal`, EVO-028) sur l'onglet « Bibliothèque »,
-  ou sur le lien « Bibliothèque » tant que l'onglet n'est pas ouvert ; infobulle « n éléments de bibliothèque inutilisés »
+- Bande défilante horizontalement (`overflow-x-auto`, barre de défilement masquée, onglets `shrink-0`) : la molette verticale la fait
+  défiler quand elle déborde ; une flèche gauche / droite (`tabs-left`, `tabs-right`) défile de 80 % de la largeur visible. Les flèches
+  occupent toujours leur place (classe `invisible`) et ne sont visibles que du côté où des onglets sont cachés ; aucune quand tout tient.
+  L'onglet actif est amené entièrement dans la vue à chaque changement d'onglet actif ou de liste d'onglets, et au clic sur un onglet
+  (`useTabScroll`, observation de la taille par `ResizeObserver`).
+- Marqueur « Validé » (icône + texte, date de validation en infobulle) sur l'onglet d'un questionnaire validé (EVO-015) ; il n'existe plus de bouton de réouverture.
+- Pastille ambre du nombre total d'éléments de bibliothèque inutilisés (`UnusedTotal`, EVO-028) sur l'onglet « Bibliothèque »
+  (ailleurs : item « Bibliothèque » et bouton « Outils » de la barre de projet) ; infobulle « n éléments de bibliothèque inutilisés »
   (« 1 élément… inutilisé » au singulier) ; masquée aux technologies d'assistance (`aria-hidden`) ; absente quand le total est nul.
-- Clic droit sur un onglet de questionnaire, un questionnaire fermé ou un onglet de fragment : menu « Dupliquer »
-  (`questionnaire.duplicate` / `library.duplicate`) ; pour un questionnaire (ouvert ou fermé), aussi « Supprimer »
-  (`questionnaire.delete`, EVO-027), qui s'applique aussi à un questionnaire validé.
+- Clic droit sur un onglet de questionnaire ou de fragment : menu « Dupliquer »
+  (`questionnaire.duplicate` / `library.duplicate`) ; pour un questionnaire, aussi « Supprimer »
+  (`questionnaire.delete`, EVO-027), qui s'applique aussi à un questionnaire validé. Le clic droit sur un questionnaire fermé passe par le menu « Questionnaire ».
 
 **Règles de gestion et validations**
 - `openTab` ajoute l'onglet s'il n'y est pas, le rend actif et vide la sélection.
 - `closeTab` active l'onglet précédent (ou `library` s'il n'en reste aucun).
-- `tab.next` / `tab.prev` parcourent circulairement la liste des onglets ouverts.
-- Les onglets Paramètres et Commentaires ne s'ouvrent que par commande (engrenage, lien), jamais à l'ouverture d'un projet.
+- `tab.next` / `tab.prev` parcourent circulairement la liste des onglets ouverts (inchangé).
+- Les onglets Paramètres et Commentaires ne s'ouvrent que par commande (menu « Outils », palette), jamais à l'ouverture d'un projet.
 - `loadWorkspace` (nouveau projet, ouverture d'un projet/bundle, restauration de session) : un onglet par questionnaire, premier actif,
   vues, sélection, historiques, prévisualisations, vue côte à côte, commentaires affichés réinitialisés.
 - Annuler/rétablir resynchronise les onglets (questionnaire disparu → onglet fermé, réapparu → rouvert ; fragment disparu → fermé). Un questionnaire qui réapparaît
@@ -119,16 +142,16 @@ Partie de l'inventaire : index, état au commit et conventions dans `docs/EXISTA
   devient actif (le suivant s'il était le premier), la Bibliothèque seulement s'il ne reste aucun onglet (EVO-027-012) ; s'il
   n'était pas actif et qu'il ne reste aucun questionnaire, la Bibliothèque est activée ; elle est ajoutée en fin si elle n'était
   pas ouverte (`delete-questionnaire.ts:63-71`) ;
-  vue côte à côte fermée si elle affichait ce questionnaire ; sélection vidée si elle visait ce questionnaire. Le bouton de
-  réouverture disparaît avec le questionnaire.
+  vue côte à côte fermée si elle affichait ce questionnaire ; sélection vidée si elle visait ce questionnaire.
 - Annulation de la suppression juste après (`reopenDeleted`) : l'onglet reprend sa place (un questionnaire fermé reste fermé),
   actif s'il l'était.
 
 **Cas limites gérés**
-- Un fragment fermé n'a pas de bouton de réouverture dans la barre (réouverture depuis la bibliothèque ou un nœud fragment).
+- Un fragment fermé n'a pas de réouverture dans la barre (réouverture depuis la bibliothèque ou un nœud fragment).
 - Un onglet dont l'objet n'existe plus affiche son identifiant brut (`q:…`).
+- Molette : ignorée si la bande ne déborde pas ou si le mouvement n'est pas vertical.
 
-**Références** : `src/ui/shell/Tabs.tsx:10-88` (menu `:80-83`, pastille `:59,78`), `src/app/commands/shell-commands.ts:16-37`, `src/app/commands/project-commands.ts:68-81`,
+**Références** : `src/ui/shell/Tabs.tsx:1-85`, `src/ui/shell/useTabScroll.ts:1-48`, `src/app/commands/shell-commands.ts:16-37`, `src/app/commands/project-commands.ts:68-81`,
 `src/app/store/store.ts:300-321`, `src/app/store/travel.ts:55-…` (`syncTabs`), `src/app/store/delete-questionnaire.ts:60-102`.
 
 ---

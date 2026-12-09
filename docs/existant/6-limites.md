@@ -31,7 +31,8 @@ Partie de l'inventaire : index, état au commit et conventions dans `docs/EXISTA
   d'éléments provisoires, image réduite).
 - Bouton « Ajuster la vue » absent de la barre du logigramme (seulement contrôles React Flow et raccourci F) alors que la
   spec §4.1 le place dans la barre.
-- Les onglets de fragments fermés n'ont pas de bouton de réouverture dans la barre d'onglets.
+- Les fragments fermés n'ont pas d'entrée de réouverture dans la barre de projet ni dans la bande d'onglets.
+- Menus de la barre de projet (EVO-030) : pas de sous-menus, pas de parcours par lettre ; les items « Fichier » et « Outils » n'ont pas de clic droit.
 - Les conflits de raccourcis ne sont signalés que sur les actions personnalisées et ne sont pas bloquants.
 - Valeurs par défaut du projet vierge (« Nouveau projet », « Questionnaire », langue `fr`) codées en français.
 - Les **éléments de bibliothèque** ne sont pas exportés en fichiers distincts (choix EVO-022) ; aucune comparaison de versions.

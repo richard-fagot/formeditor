@@ -7,7 +7,7 @@ Partie de l'inventaire : index, état au commit et conventions dans `docs/EXISTA
 
 ### 1. Coque, commandes et transverse
 
-Fiches lues : EVO-002, EVO-004, EVO-015 (commandes et coque), EVO-022, EVO-023, EVO-024, EVO-025, EVO-026, EVO-027.
+Fiches lues : EVO-002, EVO-004, EVO-015 (commandes et coque), EVO-022, EVO-023, EVO-024, EVO-025, EVO-026, EVO-027, EVO-030.
 
 - **EVO-022, « Le JSON contient `version` et `statut` (`final` | `provisoire`) »** : respecté différemment — le fichier porte
   `status` avec les valeurs `draft` / `validated` (pas de champ `statut`, pas de valeurs `final`/`provisoire`) ; seuls les
@@ -37,13 +37,14 @@ Fiches lues : EVO-002, EVO-004, EVO-015 (commandes et coque), EVO-022, EVO-023, 
   tests de fumée (`tests/`) non modifiés.
 - **EVO-024** : aucun écart constaté dans la zone (commande `node.newRedirect` Alt+R, indisponible dans un fragment,
   `graph-commands.ts:101` ; refus d'extraction `library-item-commands.ts:138-142`).
-- **EVO-027**, autres exigences : aucun écart constaté (menu `Tabs.tsx:80-83`, palette et confirmation `delete-commands.ts:9-34`,
+- **EVO-027**, autres exigences : aucun écart constaté (menu `Tabs.tsx:79-84`, menu « Questionnaire » `QuestionnaireMenu.tsx:21-30`, palette et confirmation `delete-commands.ts:9-34`,
   bouton `PropertiesPanel.tsx:41-46`, retrait `delete-questionnaire.ts:29-33`, annulation `store.ts:225-264`).
-- **EVO-026** : aucun écart constaté (barre `TopBar.tsx:29-32` ; aucune commande `project.example` dans
+- **EVO-026** : aucun écart constaté (barre `TopBar.tsx:33-40`, plus de bouton d'exemple ; aucune commande `project.example` dans
   `project-commands.ts:32-36` ni libellé dans `messages.ts` ; EVO-026-005 couvert par le comportement existant de
   `persistence/index.ts:34` et `bind.ts:48`, sans code ajouté ; EVO-026-006 par l'import ordinaire).
 - **EVO-015** : aucun écart constaté dans la zone (boutons selon l'état `QuestionnaireView.tsx:69-81`, confirmation
-  `edit-commands.ts:97-99`, marqueurs `Tabs.tsx:29-34`, `QuestionnaireView.tsx:96-101`).
+  `edit-commands.ts:97-99`, marqueur `Tabs.tsx:30-35` (le bouton de réouverture n'existe plus, EVO-030), `QuestionnaireView.tsx:96-101`).
+- **EVO-030** : les 27 exigences se retrouvent dans le code (`TopBar.tsx`, `QuestionnaireMenu.tsx`, `Tabs.tsx`, `useTabScroll.ts`, `MenuButton.tsx`, `ContextMenu.tsx`, `messages-menus.ts`) ; aucun écart de comportement. Deux points déjà suivis dans `docs/ECARTS.md` : `testId: 'export'` de l'item « Exporter le bundle » (`TopBar.tsx:37`) non utilisé par les tests ; commentaire du test EVO-030-021 inexact.
 - **EVO-029** : aucun écart constaté en plus de ceux du relecteur déjà suivis dans `docs/ECARTS.md` (échec de génération non signalé, `inventory-commands.ts:20` ; tests d'EVO-029-020, 038, 039 faibles). Les 51 exigences se retrouvent dans `inventory.ts`, `inventory-file.ts`, `inventory-commands.ts` et `QuestionnaireView.tsx:54-60`.
 
 ### 2. Édition : logigramme, propriétés, commentaires, bibliothèque
@@ -74,7 +75,7 @@ Fiches lues : EVO-002, EVO-004, EVO-015 (commandes et coque), EVO-022, EVO-023, 
   - EVO-028-007 : respecté différemment — l'indicateur d'un jeu de libellés est sur sa carte dans la vue des jeux
     (`src/ui/library/LabelSets.tsx:44`) ; l'entrée unique « Jeux de libellés » de la liste de gauche n'a pas d'indicateur
     (`src/ui/library/Library.tsx:54`) — choix de l'analyse.
-  - Autres exigences : aucun écart constaté (`src/core/model/usage.ts:28-46`, `src/ui/library/Unused.tsx:7-39`, `src/ui/shell/Tabs.tsx:59,78`).
+  - Autres exigences : aucun écart constaté (`src/core/model/usage.ts:28-46`, `src/ui/library/Unused.tsx:7-39`, `src/ui/shell/Tabs.tsx`, `TopBar.tsx:43-50` ; pastille déplacée par EVO-030).
 
 ### 3. Types de questions et de nœuds
 
