@@ -2,6 +2,7 @@ import { test, expect, type Locator, type Page } from '@playwright/test';
 import { pathToFileURL } from 'node:url';
 import { resolve } from 'node:path';
 import { importExample } from './support/example';
+import { menu } from './support/menus';
 
 const appUrl = pathToFileURL(resolve('dist/index.html')).href;
 
@@ -115,7 +116,7 @@ test('EVO-011 : fragment, question réutilisable, page des commentaires, suppres
   await page.keyboard.type('Nom de naissance ?');
 
   // Page des commentaires : tous, avec objet et question ; édition visible dans le logigramme.
-  await page.getByTestId('open-comments').click();
+  await menu(page, 'Outils', 'Commentaires');
   const entries = page.getByTestId('comments-entry');
   await expect(entries).toHaveCount(3);
   await expect(entries.nth(0).getByTestId('comments-object')).toHaveText('Déclaration de sinistre');

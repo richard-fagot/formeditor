@@ -36,22 +36,28 @@ test('EVO-027-001, EVO-027-005, EVO-027-006, EVO-027-010, EVO-027-014, EVO-027-0
   expect(errors).toEqual([]);
 });
 
-test('EVO-027-002, EVO-027-009, EVO-027-021 — bouton de réouverture : « Supprimer », refus puis confirmation', async ({ page }) => {
+// EVO-030 : le bouton de réouverture est remplacé par l'item du menu « Questionnaire » (clic droit, EVO-030-015).
+test('EVO-027-002, EVO-027-009, EVO-027-021 — questionnaire fermé, menu « Questionnaire » : « Supprimer », refus puis confirmation', async ({ page }) => {
   const errors = await open(page);
   const declaration = tab(page, /Déclaration de sinistre/);
   await declaration.hover();
   await declaration.getByRole('button', { name: 'Fermer l’onglet' }).click();
-  const reopen = page.getByRole('button', { name: 'Déclaration de sinistre' });
-  await expect(reopen).toBeVisible();
+  await expect(declaration).toHaveCount(0);
+  const reopen = page.getByRole('menuitem', { name: 'Déclaration de sinistre', exact: true });
+  const openMenu = () => page.getByRole('banner').getByRole('button', { name: 'Questionnaire', exact: true }).click();
+  await openMenu();
   await reopen.click({ button: 'right' });
   await expect(page.getByRole('menuitem', { name: 'Dupliquer' })).toBeVisible();
   page.once('dialog', (d) => void d.dismiss());
   await page.getByRole('menuitem', { name: 'Supprimer' }).click();
+  await openMenu();
   await expect(reopen).toBeVisible();
   await reopen.click({ button: 'right' });
   page.once('dialog', (d) => void d.accept());
   await page.getByRole('menuitem', { name: 'Supprimer' }).click();
-  await expect(reopen).toHaveCount(0);
+  await openMenu();
+  await expect(page.getByRole('menu').getByRole('menuitem')).toHaveText(['Demande de remboursement']);
+  await expect(declaration).toHaveCount(0);
   expect(errors).toEqual([]);
 });
 

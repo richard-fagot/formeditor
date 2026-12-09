@@ -3,6 +3,7 @@ import { pathToFileURL } from 'node:url';
 import { resolve } from 'node:path';
 import { readFileSync } from 'node:fs';
 import { importExample } from './support/example';
+import { menu } from './support/menus';
 
 const appUrl = pathToFileURL(resolve('dist/index.html')).href;
 
@@ -66,7 +67,7 @@ test('créer deux questions au clavier, relier, prévisualiser, exporter', async
 
   // Exporter (bundle).
   const download = page.waitForEvent('download');
-  await page.getByTestId('export').click();
+  await menu(page, 'Fichier', 'Exporter le bundle');
   const file = await (await download).path();
   const bundle = JSON.parse(readFileSync(file, 'utf8'));
   expect(bundle.kind).toBe('bundle');
@@ -83,7 +84,7 @@ test('propriétés du questionnaire sans sélection : clé modifiable', async ({
   await key.fill('sinistre');
   await key.press('Enter');
   const download = page.waitForEvent('download');
-  await page.getByTestId('export').click();
+  await menu(page, 'Fichier', 'Exporter le bundle');
   const bundle = JSON.parse(readFileSync(await (await download).path(), 'utf8'));
   expect(bundle.questionnaires[0].key).toBe('sinistre');
   expect(errors).toEqual([]);
@@ -92,7 +93,7 @@ test('propriétés du questionnaire sans sélection : clé modifiable', async ({
 test('nouveau questionnaire : première question au clavier puis à la souris, sans « départ introuvable »', async ({ page }) => {
   const errors = await open(page);
   // Le focus reste sur le bouton « + » après le clic : N doit malgré tout créer la question.
-  await page.getByRole('button', { name: 'Nouveau questionnaire', exact: true }).click();
+  await menu(page, 'Fichier', 'Nouveau');
   await expect(page.getByTestId('diagram-empty')).toBeVisible();
   await expect(page.getByText('Nœud de départ introuvable')).toHaveCount(0);
   await page.keyboard.press('n');
@@ -104,7 +105,7 @@ test('nouveau questionnaire : première question au clavier puis à la souris, s
   await expect(page.getByTestId('diagram-empty')).toHaveCount(0);
 
   // Second questionnaire neuf : bouton de l'état vide.
-  await page.getByRole('button', { name: 'Nouveau questionnaire', exact: true }).click();
+  await menu(page, 'Fichier', 'Nouveau');
   await page.getByTestId('diagram-empty').getByRole('button').click();
   await expect(page.locator('.react-flow__node')).toHaveCount(1);
   expect(errors).toEqual([]);
@@ -231,7 +232,7 @@ test('types au clavier, saisie rapide des options, champs de structure, jeu de l
   await fieldBox.getByTestId('constraints').getByPlaceholder('Message d’erreur').fill('Pas x');
   await page.getByTestId('diagram').focus();
   const download = page.waitForEvent('download');
-  await page.getByTestId('export').click();
+  await menu(page, 'Fichier', 'Exporter le bundle');
   const bundle = JSON.parse(readFileSync(await (await download).path(), 'utf8'));
   expect(bundle.questionnaires[0].nodes[0].fields[0].constraints).toEqual([{ rule: "champ_1 != 'x'", message: { fr: 'Pas x' } }]);
 
@@ -307,7 +308,7 @@ test('bibliothèque : glisser une question, insérer un fragment (I), déplier, 
   await expect(view.locator('.react-flow__node')).toHaveCount(3);
 
   // Question de bibliothèque : propriétés complètes dans l'onglet Bibliothèque, usages listés.
-  await page.getByRole('tablist').getByRole('button', { name: 'Bibliothèque', exact: true }).click();
+  await menu(page, 'Outils', 'Bibliothèque');
   await page.getByTestId('library-entry').filter({ hasText: 'telephone' }).click();
   await expect(page.getByTestId('library-question')).toContainText('Utilisé dans');
   await expect(page.getByTestId('library-question').getByLabel('Clé', { exact: true })).toHaveValue('telephone');
@@ -320,7 +321,7 @@ test('dictionnaire de l’état du système, panneaux de la prévisualisation, r
   await expect(page.locator('.react-flow__node').first()).toBeVisible();
 
   // Dictionnaire : variables de l'exemple, nouvelle variable avec focus sur son nom.
-  await page.getByRole('button', { name: 'État du système' }).click();
+  await menu(page, 'Outils', 'État du système');
   await expect(page.getByTestId('variable-sinistres')).toContainText('Schéma des objets de la liste');
   await page.getByTestId('add-variable').click();
   await expect(page.getByTestId('variable-variable').getByRole('textbox').first()).toBeFocused();
@@ -382,7 +383,7 @@ test('langues, traductions manquantes, raccourci personnalisé, mise en page aut
   await expect(preview).toContainText('Hello');
 
   // Paramètres : nouvelle langue, traductions manquantes, repli signalé dans la prévisualisation.
-  await page.getByTestId('open-settings').click();
+  await menu(page, 'Outils', 'Paramètres');
   await page.getByLabel('Code (ex. en, de, pt-BR)').fill('de');
   await page.getByRole('button', { name: 'Ajouter une langue' }).click();
   await expect(page.getByTestId('language-de')).toBeVisible();
@@ -393,7 +394,7 @@ test('langues, traductions manquantes, raccourci personnalisé, mise en page aut
   await expect(preview).toContainText('Bonjour');
 
   // Raccourci personnalisé : Q pour « Nouvelle question à la suite ».
-  await page.getByTestId('open-settings').click();
+  await menu(page, 'Outils', 'Paramètres');
   const row = page.getByTestId('shortcut-node.newQuestion');
   await row.getByRole('button', { name: /Ajouter un raccourci/ }).click();
   await page.keyboard.press('q');
@@ -417,7 +418,7 @@ test('langues, traductions manquantes, raccourci personnalisé, mise en page aut
   await expect.poll(() => page.locator('.react-flow__node').first().getAttribute('style')).toBe(before);
 
   // Vue côte à côte avec un second questionnaire.
-  await page.getByRole('button', { name: 'Nouveau questionnaire', exact: true }).click();
+  await menu(page, 'Fichier', 'Nouveau');
   await page.getByRole('tab', { name: /Déclaration/ }).click();
   await page.getByTestId('toggle-compare').click();
   await expect(page.getByTestId('compare-pane')).toBeVisible();

@@ -2,10 +2,12 @@ import { test, expect, type Page } from '@playwright/test';
 import { pathToFileURL } from 'node:url';
 import { resolve } from 'node:path';
 import { importExample } from './support/example';
+import { menu } from './support/menus';
 
 // EVO-026 : plus d'ouverture de l'exemple dans la barre de projet, la palette ni les raccourcis.
 const appUrl = pathToFileURL(resolve('dist/index.html')).href;
-const FILE_BUTTONS = ['Nouveau projet', 'Ouvrir / importer…', 'Exporter (bundle)', 'Exporter les fichiers unitaires'];
+// EVO-030 : les boutons de fichiers sont devenus les items du menu « Fichier ».
+const FILE_ITEMS = ['Nouveau', 'Nouveau projet', 'Importer', 'Exporter le bundle', 'Exporter les fichiers unitaires'];
 
 async function open(page: Page) {
   const errors: string[] = [];
@@ -24,32 +26,34 @@ async function topBarButtons(page: Page): Promise<string[]> {
 test('EVO-026-001 — barre de projet sans icône « Ouvrir l’exemple »', async ({ page }) => {
   const errors = await open(page);
   const header = page.locator('header').first();
-  await expect(header.getByRole('button', { name: 'Ouvrir / importer…' })).toBeVisible();
+  await expect(header.getByRole('button', { name: 'Fichier', exact: true })).toBeVisible();
   await expect(header.getByRole('button', { name: /exemple/i })).toHaveCount(0);
+  await header.getByRole('button', { name: 'Fichier', exact: true }).click();
+  await expect(page.getByRole('menuitem', { name: /exemple/i })).toHaveCount(0);
+  await page.keyboard.press('Escape');
   await expect(header.locator('[title*="exemple" i]')).toHaveCount(0);
   expect(await topBarButtons(page)).not.toContainEqual(expect.stringMatching(/exemple/i));
   expect(errors).toEqual([]);
 });
 
-test('EVO-026-002 — Nouveau projet, Ouvrir / importer…, Exporter (bundle), Exporter les fichiers unitaires : ordre et effet', async ({ page }) => {
+test('EVO-026-002 — Nouveau projet, Ouvrir / importer…, Exporter (bundle), Exporter les fichiers unitaires : ordre et effet (menu « Fichier », EVO-030)', async ({ page }) => {
   const errors = await open(page);
-  const names = await topBarButtons(page);
-  const start = names.indexOf(FILE_BUTTONS[0]!);
-  expect(start).toBeGreaterThanOrEqual(0);
-  expect(names.slice(start, start + FILE_BUTTONS.length)).toEqual(FILE_BUTTONS);
+  await page.locator('header').first().getByRole('button', { name: 'Fichier', exact: true }).click();
+  await expect(page.getByRole('menu').getByRole('menuitem')).toHaveText(FILE_ITEMS);
+  await page.keyboard.press('Escape');
 
   // Ouvrir / importer… : sélecteur de fichiers, projet chargé.
   await importExample(page);
   // Exporter (bundle) : un seul fichier, au nom du projet.
   const bundle = page.waitForEvent('download');
-  await page.getByRole('button', { name: 'Exporter (bundle)' }).click();
+  await menu(page, 'Fichier', 'Exporter le bundle');
   expect((await bundle).suggestedFilename()).toBe('declarations_de_sinistre.bundle.json');
   // Exporter les fichiers unitaires : projet.json en premier.
   const unit = page.waitForEvent('download');
-  await page.getByRole('button', { name: 'Exporter les fichiers unitaires' }).click();
+  await menu(page, 'Fichier', 'Exporter les fichiers unitaires');
   expect((await unit).suggestedFilename()).toBe('projet.json');
   // Nouveau projet : projet exporté, remplacé sans confirmation.
-  await page.getByRole('button', { name: 'Nouveau projet' }).click();
+  await menu(page, 'Fichier', 'Nouveau projet');
   await expect(page.getByLabel('Nom du projet')).toHaveValue('Nouveau projet');
   expect(errors).toEqual([]);
 });
@@ -69,7 +73,7 @@ test('EVO-026-003 — palette : « exemple » ne propose aucune ouverture de l�
 
 test('EVO-026-004 — Paramètres : aucun raccourci d’ouverture de l’exemple', async ({ page }) => {
   const errors = await open(page);
-  await page.getByTestId('open-settings').click();
+  await menu(page, 'Outils', 'Paramètres');
   const list = page.getByTestId('settings-shortcuts');
   await expect(list.getByTestId('shortcut-project.open')).toBeVisible();
   await expect(list).not.toContainText(/ouvrir l.exemple/i);
@@ -84,7 +88,7 @@ test('EVO-026-005 — session restaurée avec un raccourci de l’exemple : dém
   await page.getByLabel('Nom du projet').fill('Mon projet');
   // Exporté : l'ancienne commande aurait remplacé le projet sans confirmation.
   const download = page.waitForEvent('download');
-  await page.getByTestId('export').click();
+  await menu(page, 'Fichier', 'Exporter le bundle');
   await download;
   await page.waitForTimeout(1000); // sauvegarde automatique (délai de 500 ms)
   await page.evaluate(() => new Promise<void>((done, fail) => {

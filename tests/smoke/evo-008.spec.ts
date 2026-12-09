@@ -2,6 +2,7 @@ import { test, expect, type Page } from '@playwright/test';
 import { pathToFileURL } from 'node:url';
 import { resolve } from 'node:path';
 import { importExample } from './support/example';
+import { menu } from './support/menus';
 
 const appUrl = pathToFileURL(resolve('dist/index.html')).href;
 
@@ -77,7 +78,7 @@ test('EVO-008 : créer un fragment — onglet, édition comme un questionnaire, 
 test('EVO-008 : insérer un fragment au milieu (I), alias en double refusé, prévisualisation enchaînée, débogage, retour arrière', async ({ page }) => {
   const errors = await open(page);
   await importExample(page);
-  await page.getByRole('button', { name: 'Nouveau questionnaire', exact: true }).click();
+  await menu(page, 'Fichier', 'Nouveau');
   await page.keyboard.press('n');
   await expect(page.getByLabel('intitulé')).toBeFocused();
   await page.keyboard.type('Motif');
