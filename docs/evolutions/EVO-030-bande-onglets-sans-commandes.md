@@ -1,7 +1,7 @@
 ---
 id: EVO-030
 titre: Bande d'onglets sans commandes
-statut: en cours
+statut: fait 2026-12-09
 version: 1.0
 qualificatif: final
 derniere_exigence: EVO-030-027
