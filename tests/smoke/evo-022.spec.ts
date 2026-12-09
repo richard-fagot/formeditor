@@ -3,6 +3,7 @@ import { readFileSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
 import { resolve } from 'node:path';
 import { importExample } from './support/example';
+import { menu } from './support/menus';
 
 const appUrl = pathToFileURL(resolve('dist/index.html')).href;
 
@@ -99,7 +100,7 @@ test('EVO-022 : valider un formulaire qui utilise un élément provisoire — al
   // Export des fichiers unitaires : `<clé> - <version> - <final|provisoire>.json`, version et statut dans le fichier.
   const downloads: Download[] = [];
   page.on('download', (d) => downloads.push(d));
-  await page.getByTitle('Exporter les fichiers unitaires').click();
+  await menu(page, 'Fichier', 'Exporter les fichiers unitaires');
   await expect.poll(() => downloads.length, { timeout: 10_000 }).toBeGreaterThanOrEqual(5);
   const names = downloads.map((d) => d.suggestedFilename());
   expect(names).toContain('declaration_sinistre - 1.0.5 - provisoire.json');

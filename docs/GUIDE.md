@@ -1,5 +1,5 @@
 # Guide utilisateur — Éditeur de questionnaires
-Mis à jour le 2026-10-19 — jusqu'à EVO-029
+Mis à jour le 2026-12-09 — jusqu'à EVO-030
 
 ## Mode d'emploi du guide
 
@@ -44,21 +44,21 @@ Mis à jour le 2026-10-19 — jusqu'à EVO-029
 
 ## 1. Projet et fichiers
 
-- **Créer un nouveau projet** — Barre de projet « Nouveau projet », ou palette « Nouveau projet ». Remplace tout le projet
+- **Créer un nouveau projet** — « Fichier > Nouveau projet » (barre de projet), ou palette « Nouveau projet ». Remplace tout le projet
   par un projet vierge (un questionnaire vide). Confirmation si des modifications ne sont pas exportées ; non annulable. `[cmd: project.new]`
-- **Ouvrir ou importer des fichiers** — `Ctrl+O`, bouton « Ouvrir / importer… » ou palette. Choisir un ou plusieurs `.json`.
+- **Ouvrir ou importer des fichiers** — `Ctrl+O`, « Fichier > Importer » ou palette « Ouvrir / importer… ». Choisir un ou plusieurs `.json`.
   Un bundle ou un `projet.json` remplace le projet (confirmation si non exporté, non annulable) ; des fichiers
   fichiers de questionnaire, `bibliotheque.json` ou `.layout.json` seuls sont fusionnés dans le projet ouvert (le nom des
   fichiers est indifférent). `[cmd: project.open]`
 - **Comprendre un import refusé** — Un seul fichier invalide et rien n'est chargé : la boîte « Import impossible »
   liste les erreurs par fichier. Les fichiers d'une ancienne version du format sont migrés automatiquement, sans message
   (ex. un ancien tri-state devient un booléen avec « Ne sais pas » activée, §6 ; même chose au rechargement de la page).
-- **Importer un questionnaire dans le projet ouvert** — « Ouvrir / importer… » avec seulement son fichier (et son
+- **Importer un questionnaire dans le projet ouvert** — « Fichier > Importer » (ou « Ouvrir / importer… ») avec seulement son fichier (et son
   `.layout.json`) : il est ajouté et s'ouvre dans un onglet, ou remplace celui de même identifiant (sans ouvrir d'onglet). `[cmd: project.open]`
 - **Remplacer la bibliothèque** — Importer seul un `bibliotheque.json` : il remplace toute la bibliothèque du projet.
-- **Exporter le projet** — `Ctrl+S` (actif même pendant une saisie), bouton « Exporter (bundle) » ou palette. Télécharge
+- **Exporter le projet** — `Ctrl+S` (actif même pendant une saisie), « Fichier > Exporter le bundle » ou palette « Exporter (bundle) ». Télécharge
   `<nom_du_projet>.bundle.json`, qui contient tout (questionnaires, bibliothèque, mises en page et commentaires de révision). `[cmd: project.export]`
-- **Exporter les fichiers unitaires** — Icône fichier JSON de la barre de projet (info-bulle « Exporter les fichiers unitaires »)
+- **Exporter les fichiers unitaires** — « Fichier > Exporter les fichiers unitaires »
   ou palette. Télécharge `projet.json`, `bibliotheque.json` et, par questionnaire, `<clé> - <version> - <final|provisoire>.json`
   (ex. `blessure - 1.0.5 - provisoire.json`, `dc - 1.0.4 - final.json` ; sans version : `blessure - provisoire.json` ;
   un caractère interdit dans un nom de fichier, comme `/`, devient `_`) et sa mise en page au même nom en `.layout.json`,
@@ -106,18 +106,24 @@ Mis à jour le 2026-10-19 — jusqu'à EVO-029
 
 ## 2. Onglets et navigation
 
-- **Créer un questionnaire** — Bouton « + » à droite des onglets (info-bulle « Nouveau questionnaire ») ou palette
+- **Utiliser les menus de la barre de projet** — Trois menus après le nom du projet et la pastille d'export : « Fichier »
+  (« Nouveau », « Nouveau projet », « Importer », « Exporter le bundle », « Exporter les fichiers unitaires »),
+  « Questionnaire » (un item par questionnaire du projet, ouvert ou fermé, dans l'ordre du projet) et, à droite avant les
+  langues, « Outils » (« Bibliothèque », « État du système », « Commentaires », « Paramètres »). Clic sur le menu, ou au
+  clavier : `Tab` jusqu'au menu, `Entrée`, `Espace` ou `↓` pour l'ouvrir, `↑` `↓` pour parcourir, `Entrée` pour choisir,
+  `Échap` pour fermer. Les items exécutent les mêmes commandes que la palette.
+- **Créer un questionnaire** — « Fichier > Nouveau » ou palette
   « Nouveau questionnaire ». Il s'ouvre dans un nouvel onglet, intitulé « Questionnaire sans titre ». `[cmd: questionnaire.new]`
-- **Dupliquer un questionnaire** — Clic droit sur son onglet (ou sur son titre gris s'il est fermé), « Dupliquer », ou palette
+- **Dupliquer un questionnaire** — Clic droit sur son onglet ou sur son item du menu « Questionnaire » (même fermé), « Dupliquer », ou palette
   « Dupliquer le questionnaire » (questionnaire affiché). La copie, « Copie de <titre> » (puis « Copie 2 de… »), clé suffixée
   (`declaration_sinistre_2`), est placée juste après l'original et s'ouvre. Contenu complet, sans aucun lien : modifier l'un
   ne modifie pas l'autre ; les questions et fragments de bibliothèque restent des références. Les boutons des nœuds Renvoi
   copiés visent les nœuds de la copie. Annulable. `[cmd: questionnaire.duplicate]`
-- **Supprimer un questionnaire** — Clic droit sur son onglet (ou sur son titre gris s'il est fermé), « Supprimer » ; palette
+- **Supprimer un questionnaire** — Clic droit sur son onglet ou sur son item du menu « Questionnaire » (même fermé), « Supprimer » ; palette
   « Supprimer le questionnaire » (questionnaire affiché) ; ou bouton « Supprimer » en bas de Propriétés du questionnaire
   (rien sélectionné). Une confirmation cite son titre et, s'il y a lieu, « Il est validé. », le nombre de commentaires de
   révision supprimés avec lui et le nombre de boutons de renvoi d'autres questionnaires qui le ciblent ; « Annuler » ne change
-  rien. Un formulaire validé se supprime sans le dévalider. Confirmé, il disparaît des onglets, des titres gris, de la palette
+  rien. Un formulaire validé se supprime sans le dévalider. Confirmé, il disparaît des onglets, du menu « Questionnaire », de la palette
   et des exports ; la bibliothèque ne change pas (« utilisée dans » ne le cite plus) ; s'il était affiché, l'onglet
   précédent s'affiche (le suivant s'il était le premier, « Bibliothèque » s'il n'en reste aucun), sinon « Bibliothèque » s'il
   ne reste aucun questionnaire ; la vue côte à côte qui l'affichait se ferme ; la pastille passe à
@@ -128,18 +134,22 @@ Mis à jour le 2026-10-19 — jusqu'à EVO-029
   refait alors la suppression. Ensuite, la suppression s'annule et se rétablit avec l'historique du projet (onglet « État du
   système », par exemple), même pour un formulaire validé ; le questionnaire revient à sa place dans la liste.
   `[cmd: questionnaire.delete]`
-- **Changer d'onglet** — Cliquer sur l'onglet, ou `Alt+→` / `Alt+←` (aussi `Ctrl+Tab` / `Ctrl+Shift+Tab`,
-  souvent réservés par le navigateur). `[cmd: tab.show]`
+- **Changer d'onglet** — Cliquer sur l'onglet, « Questionnaire > <titre> » pour un questionnaire, ou `Alt+→` / `Alt+←`
+  (aussi `Ctrl+Tab` / `Ctrl+Shift+Tab`, souvent réservés par le navigateur), qui parcourent en boucle les onglets de la
+  bande, et eux seuls. L'onglet qui devient actif est amené entièrement dans la bande. `[cmd: tab.show]`
   `[cmd: tab.next]` `[cmd: tab.prev]`
 - **Fermer un onglet** — Survoler l'onglet et cliquer sa croix (« Fermer l’onglet »), ou palette « Fermer l’onglet » (onglet
   actif). Fermer un questionnaire ou un fragment ne le supprime pas. `[cmd: tab.close]`
-- **Rouvrir un questionnaire fermé** — Cliquer son titre en gris après le bouton « + » des onglets, ou palette « Rouvrir un
-  questionnaire fermé » (rouvre le premier fermé). `[cmd: tab.open]`
-- **Ouvrir la bibliothèque** — Onglet « Bibliothèque », bouton « Bibliothèque » à droite de la barre d'onglets s'il est fermé,
+- **Faire défiler les onglets** — Quand les onglets ne tiennent pas dans la bande : molette au-dessus de la bande, ou flèche
+  affichée au bord où des onglets sont cachés (« Faire défiler les onglets vers la gauche » / « … vers la droite »). Sans
+  débordement, aucune flèche. La bande ne porte que les onglets ouverts : questionnaires, fragments, Bibliothèque, État du
+  système, Commentaires, Paramètres.
+- **Rouvrir un questionnaire fermé** — « Questionnaire > <titre> » (son onglet se rouvre et s'active ; s'il est déjà ouvert,
+  il est seulement activé), ou palette « Rouvrir un questionnaire fermé » (rouvre le premier fermé). `[cmd: tab.open]`
+- **Ouvrir la bibliothèque** — Onglet « Bibliothèque », « Outils > Bibliothèque » (ouvre l'onglet, ou l'active),
   ou palette « Bibliothèque ». `[cmd: tab.library]`
-- **Ouvrir l'état du système** — Onglet « État du système », bouton du même nom à droite de la barre d'onglets s'il est
-  fermé, ou palette. `[cmd: tab.system]`
-- **Ouvrir les paramètres** — Icône engrenage de la barre de projet (« Paramètres ») ou palette « Paramètres ». `[cmd: tab.settings]`
+- **Ouvrir l'état du système** — Onglet « État du système », « Outils > État du système », ou palette. `[cmd: tab.system]`
+- **Ouvrir les paramètres** — « Outils > Paramètres » ou palette « Paramètres ». `[cmd: tab.settings]`
 - **Ouvrir la palette de commandes** — `Ctrl+K` (même pendant une saisie) ou bouton « Palette de commandes ». Taper une partie
   du libellé, `↑` `↓` puis `Entrée`. Elle ne liste que les actions possibles dans le contexte. `[cmd: palette.open]`
 - **Trouver un nœud par sa clé ou son intitulé** — Palette (`Ctrl+K`), taper la clé ou un mot de l'intitulé : le groupe
@@ -632,8 +642,8 @@ Concerne le choix unique et le choix multiple. Le booléen n'a pas d'options (§
 - **Repérer les éléments inutilisés de la bibliothèque** — Onglet « Bibliothèque » : un triangle ambre suit chaque question ou
   fragment que rien ne référence, et chaque jeu de libellés qu'aucune question booléenne n'utilise (sur sa carte, rubrique
   « Jeux de libellés ») ; son info-bulle l'explique (« Inutilisée : aucun questionnaire ni fragment ne l'utilise. »…). Le titre de
-  chaque rubrique indique le nombre d'éléments inutilisés (« (1 inutilisée) ») et l'onglet « Bibliothèque » (ou le bouton
-  « Bibliothèque » de la barre d'onglets s'il est fermé) leur total, dans une pastille ambre. Seul l'usage direct compte : une
+  chaque rubrique indique le nombre d'éléments inutilisés (« (1 inutilisée) ») et l'onglet « Bibliothèque », l'item
+  « Outils > Bibliothèque » et, tant que l'onglet est fermé, le menu « Outils » leur total, dans une pastille ambre. Seul l'usage direct compte : une
   question utilisée par un fragment lui-même inutilisé n'est pas signalée ; le statut (validé, provisoire) n'intervient pas.
   Mis à jour aussitôt (insertion, suppression, collage, annuler, rétablir, ouverture d'un projet) ; rien n'est affiché quand
   tout est utilisé. Sert à faire le ménage : supprimer ce qui ne sert plus (« Supprimer un élément de la bibliothèque »).
@@ -898,7 +908,7 @@ l'objet lui-même et sur la page des commentaires.
 - **Placer un commentaire** — Glisser le nœud commentaire (par son en-tête) : la branche part du côté gauche ou droit de la
   question selon qu'il est à sa gauche ou à sa droite. La position est sauvegardée ; la mise en page automatique déplace le
   commentaire avec sa question. L'image du logigramme montre les commentaires affichés.
-- **Ouvrir la page des commentaires** — Lien « Commentaires » à droite des onglets, ou palette « Commentaires » : tous les
+- **Ouvrir la page des commentaires** — « Outils > Commentaires », ou palette « Commentaires » : tous les
   commentaires du projet, avec leur objet (questionnaire, fragment, question réutilisable) et la question commentée.
   Toutes les actions d'édition y sont disponibles ; une modification y est aussitôt visible dans le logigramme, et réciproquement. `[cmd: tab.comments]`
 - **Aller au commentaire** — Bouton « Ouvrir » d'un commentaire de la page : l'objet s'ouvre (logigramme), ses commentaires
@@ -911,7 +921,7 @@ l'objet lui-même et sur la page des commentaires.
 ## 17. Valider un formulaire
 
 Un formulaire **validé** est relu et approuvé par les métiers, donc livrable aux développeurs. Il porte le marqueur
-« Validé » (icône et badge) sur son onglet (et sur son bouton de réouverture s'il est fermé) et en haut à gauche du
+« Validé » (icône et badge) sur son onglet (pas dans le menu « Questionnaire ») et en haut à gauche du
 logigramme ; le survol indique la date de validation. L'état est enregistré dans le fichier du questionnaire et exporté.
 Chaque formulaire se valide indépendamment des autres. Un formulaire non validé s'affiche et se modifie comme avant.
 

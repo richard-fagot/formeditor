@@ -1,7 +1,7 @@
 ---
 id: EVO-030
 titre: Bande d'onglets sans commandes
-statut: à faire
+statut: fait 2026-12-09
 version: 1.0
 qualificatif: final
 derniere_exigence: EVO-030-027
@@ -121,3 +121,85 @@ Hors périmètre : sous-onglets « Logigramme » / « Prévisualisation », cont
 | Version | Date | Ajoutées | Abrogées | Motif |
 | --- | --- | --- | --- | --- |
 | 1.0 | 2026-12-09 | EVO-030-001 à 027 | — | Création, d'après la fiche littérale validée (Q1 à Q7) ; validée le 2026-12-09. |
+
+## Analyse
+
+### 1. Faisabilité et modules impactés
+
+Faisable sans ambiguïté bloquante, sans changement de format ni de catalogue de commandes. Modules (d'après `docs/MAP.md`) :
+- `ui-kit` : `ContextMenu` (menu du clic droit) étendu — parcours au clavier (flèches, Début, Fin), focus sur le premier item et
+  retour du focus à la fermeture (`autoFocus`), élément d'ancrage exclu du clic extérieur (`anchor`), clic droit sur un item
+  (`onContextMenu`), pastille en `hint`, hauteur bornée avec défilement ; nouveau `MenuButton` (bouton qui ouvre ce menu sous lui).
+- `ui/shell` : `TopBar` (menus « Fichier », « Questionnaire », « Outils » ; boutons isolés et engrenage retirés),
+  `QuestionnaireMenu` (items, clic droit Dupliquer / Supprimer), `Tabs` (onglets ouverts seulement, bande défilante, flèches),
+  `useTabScroll` (molette, flèches, onglet actif amené dans la vue).
+- `app/i18n` : `messages-menus.ts` (libellés des menus, des items fixes, des flèches).
+- Inchangés : `app/commands` (aucune commande ajoutée, modifiée ni retirée : les items appellent `questionnaire.new`,
+  `project.new`, `project.open`, `project.export`, `project.exportFiles`, `tab.show`, `tab.library`, `tab.system`,
+  `tab.comments`, `tab.settings`, `questionnaire.duplicate`, `questionnaire.delete`), raccourcis, palette, format.
+
+### 2. EVO-030-015 — clic droit sur un item de menu
+
+Faisable. Le menu « Questionnaire » est le `ContextMenu` du clic droit des onglets ; un clic droit sur un item referme le menu
+et ouvre, au point du clic, le même menu contextuel que l'onglet d'un questionnaire : « Dupliquer »
+(`questionnaire.duplicate`) et « Supprimer » (`questionnaire.delete`, confirmation inchangée). Un questionnaire fermé se
+duplique ou se supprime donc sans être rouvert, comme le permettait le bouton de réouverture (EVO-027). Aucune autre voie
+n'est nécessaire ; la palette (« Dupliquer le questionnaire », « Supprimer le questionnaire ») reste disponible sur le
+questionnaire actif.
+
+### 3. EVO-030-026 — pastille sur le bouton « Outils »
+
+Vérifié visuellement (capture Chromium, 1280 px, exemple : 1 élément inutilisé) : la pastille ambre suit le libellé
+« Outils », avant la flèche ▾, sans chevauchement avec les sélecteurs de langue ; la hauteur de la barre est inchangée.
+Elle est masquée aux technologies d'assistance (comme sur l'onglet) : le nom accessible du bouton reste « Outils ». Dans le
+menu, la pastille est à droite de l'item « Bibliothèque » (place des raccourcis), que l'onglet soit ouvert ou non.
+
+### 4. EVO-030-021 — composant de menu
+
+Réutilisation du `ContextMenu` d'`ui-kit` (clic droit des onglets, du logigramme, de la bibliothèque), complété du parcours au
+clavier ; `@radix-ui/react-dropdown-menu`, présent dans `package.json` mais jamais importé, n'est pas utilisé (pas de second
+composant de menu). Ouverture par clic, Entrée, Espace (comportement natif du bouton) ou flèche bas ; flèches haut / bas
+circulaires, Début / Fin ; Entrée ou Espace exécute l'item ; Échap ou un clic extérieur ferme et rend le focus au bouton. Les
+autres menus contextuels gardent leur comportement (le focus n'y est déplacé que pour `autoFocus`), en gagnant les flèches.
+
+### 5. Choix (aussi dans `docs/DECISIONS.md`)
+
+- Flèches de la bande : place toujours réservée aux deux bords (invisibles quand rien n'est caché de leur côté), pour que leur
+  apparition ne réduise pas la bande et ne recache pas l'onglet qu'on vient d'amener dans la vue ; un clic fait défiler de
+  80 % de la largeur visible ; barre de défilement native masquée.
+- Un clic sur l'onglet déjà actif mais partiellement caché l'amène aussi entièrement dans la vue.
+- Items du menu « Questionnaire » : `tab.show` (ouvre ou active), qui fait comme `tab.open` sans dépendre de l'existence d'un
+  questionnaire fermé.
+- Pas de rappel de raccourci dans les items de « Fichier » (la palette et les Paramètres les montrent).
+
+### 6. Matrice de couverture
+
+| ID | Test(s) |
+| --- | --- |
+| EVO-030-001 | `tests/smoke/evo-030.spec.ts` : « EVO-030-001, EVO-030-002 — la bande ne porte que des onglets ouverts… » |
+| EVO-030-002 | idem |
+| EVO-030-003 | « EVO-030-003, EVO-030-004, EVO-030-006 — défilement à la molette, flèches… » |
+| EVO-030-004 | idem |
+| EVO-030-005 | « EVO-030-005 — l'onglet activé (menu, raccourci, commande, clic) devient entièrement visible » |
+| EVO-030-006 | « EVO-030-003, EVO-030-004, EVO-030-006 … » |
+| EVO-030-007 | « EVO-030-007, EVO-030-008, EVO-030-009, EVO-030-010, EVO-030-027 — menu « Fichier »… » ; `evo-026.spec.ts` (EVO-026-002, ordre des items) |
+| EVO-030-008 | idem |
+| EVO-030-009 | idem |
+| EVO-030-010 | idem |
+| EVO-030-011 | « EVO-030-011, EVO-030-012, EVO-030-013, EVO-030-014 — menu « Questionnaire »… » |
+| EVO-030-012 | idem |
+| EVO-030-013 | idem |
+| EVO-030-014 | idem |
+| EVO-030-015 | « EVO-030-015, EVO-030-016 — clic droit sur un item… » ; `evo-027.spec.ts` (EVO-027-002, questionnaire fermé) |
+| EVO-030-016 | « EVO-030-015, EVO-030-016 … » |
+| EVO-030-017 | « EVO-030-017, EVO-030-018, EVO-030-020 — menu « Outils »… » |
+| EVO-030-018 | idem |
+| EVO-030-019 | « EVO-030-019, EVO-030-026 — pastille des éléments inutilisés… » ; `evo-028.spec.ts` |
+| EVO-030-020 | « EVO-030-017, EVO-030-018, EVO-030-020 … » |
+| EVO-030-021 | « EVO-030-021 — menus au clavier… » |
+| EVO-030-022 | « EVO-030-022 — libellés des menus et items fixes en anglais » |
+| EVO-030-023 | « EVO-030-023 — commandes, palette et raccourcis inchangés » ; `npm run guide:check` (catalogue) |
+| EVO-030-024 | « EVO-030-024 — onglets : croix, clic droit, marqueur « Validé »… » ; `evo-015.spec.ts`, `evo-010.spec.ts` |
+| EVO-030-025 | « EVO-030-025 — onglet suivant / précédent… » |
+| EVO-030-026 | « EVO-030-019, EVO-030-026 … » ; `evo-028.spec.ts` (EVO-028-001) |
+| EVO-030-027 | « EVO-030-007, … EVO-030-027 … » |

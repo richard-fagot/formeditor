@@ -1,10 +1,12 @@
-import { Command, Download, FileJson, FilePlus2, FolderOpen, Settings } from 'lucide-react';
+import { Command } from 'lucide-react';
 import { UI_LANGUAGES } from '../../app/i18n';
 import { runCommand } from '../../app/commands';
 import { useStore, useT } from '../../app/store';
-import { Button, Kbd, Select, cn } from '../../ui-kit';
+import { Button, Kbd, MenuButton, Select, cn } from '../../ui-kit';
+import { UnusedTotal } from '../library';
+import { QuestionnaireMenu } from './QuestionnaireMenu';
 
-/** Barre de projet : nom, fichiers, langues, état d'export, palette. */
+/** Barre de projet : nom, état d'export, menus « Fichier », « Questionnaire », « Outils » (EVO-030), langues, palette. */
 export function TopBar() {
   const t = useT();
   const name = useStore((s) => s.ws.project.name);
@@ -12,6 +14,8 @@ export function TopBar() {
   const languages = useStore((s) => s.ws.project.languages);
   const contentLang = useStore((s) => s.contentLang);
   const uiLang = useStore((s) => s.uiLang);
+  const libraryOpen = useStore((s) => s.tabs.includes('library'));
+  const run = (id: string) => () => void runCommand(id);
   return (
     <header className="flex h-12 items-center gap-2 border-b border-slate-200 bg-white px-3">
       <div className="mr-2 flex size-7 items-center justify-center rounded-lg bg-indigo-600 text-sm font-bold text-white">Q</div>
@@ -26,12 +30,24 @@ export function TopBar() {
         {t(dirty ? 'project.unsaved' : 'project.saved')}
       </span>
       <div className="ml-4 flex items-center gap-1">
-        <Button size="sm" variant="ghost" onClick={() => runCommand('project.new')}><FilePlus2 className="size-3.5" />{t('project.new')}</Button>
-        <Button size="sm" variant="ghost" onClick={() => runCommand('project.open')}><FolderOpen className="size-3.5" />{t('project.open')}</Button>
-        <Button size="sm" variant="ghost" onClick={() => runCommand('project.export')} data-testid="export"><Download className="size-3.5" />{t('project.export')}</Button>
-        <Button size="sm" variant="ghost" onClick={() => runCommand('project.exportFiles')} title={t('project.exportFiles')}><FileJson className="size-3.5" /></Button>
+        <MenuButton label={t('menu.file')} testId="menu-file" items={() => [
+          { label: t('menu.new'), onSelect: run('questionnaire.new') },
+          { label: t('menu.newProject'), onSelect: run('project.new') },
+          { label: t('menu.import'), onSelect: run('project.open') },
+          { label: t('menu.exportBundle'), onSelect: run('project.export'), testId: 'export' },
+          { label: t('menu.exportFiles'), onSelect: run('project.exportFiles') },
+        ]} />
+        <QuestionnaireMenu />
       </div>
       <div className="ml-auto flex items-center gap-2">
+        <MenuButton label={t('menu.tools')} testId="menu-tools" items={() => [
+          { label: t('tab.library'), hint: <UnusedTotal />, onSelect: run('tab.library') },
+          { label: t('tab.system'), onSelect: run('tab.system') },
+          { label: t('tab.comments'), onSelect: run('tab.comments') },
+          { label: t('tab.settings'), onSelect: run('tab.settings') },
+        ]}>
+          {t('menu.tools')}{!libraryOpen && <UnusedTotal />}
+        </MenuButton>
         <Select aria-label={t('common.contentLang')} title={t('common.contentLang')} className="h-7 w-20 py-0 text-xs" value={contentLang}
           onChange={(e) => runCommand('lang.content', e.target.value)}>
           {languages.map((l) => <option key={l}>{l}</option>)}
@@ -40,9 +56,6 @@ export function TopBar() {
           onChange={(e) => runCommand('lang.ui', e.target.value)}>
           {UI_LANGUAGES.map((l) => <option key={l}>{l}</option>)}
         </Select>
-        <Button size="sm" variant="ghost" onClick={() => runCommand('tab.settings')} title={t('tab.settings')} aria-label={t('tab.settings')} data-testid="open-settings">
-          <Settings className="size-3.5" />
-        </Button>
         <Button size="sm" onClick={() => runCommand('palette.open')} data-testid="palette-button">
           <Command className="size-3.5" />{t('palette.open')}<Kbd>Ctrl+K</Kbd>
         </Button>

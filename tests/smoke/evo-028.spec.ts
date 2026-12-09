@@ -2,6 +2,7 @@ import { test, expect, type Page } from '@playwright/test';
 import { pathToFileURL } from 'node:url';
 import { resolve } from 'node:path';
 import { importExample } from './support/example';
+import { menu } from './support/menus';
 
 const appUrl = pathToFileURL(resolve('dist/index.html')).href;
 
@@ -25,7 +26,8 @@ async function palette(page: Page, text: string) {
 }
 
 const total = (page: Page) => page.getByRole('tablist').getByTestId('unused-total');
-const libraryLink = (page: Page) => page.getByRole('tablist').getByRole('button', { name: /^Bibliothèque/ });
+// EVO-030 : le lien « Bibliothèque » de la bande est remplacé par Outils > Bibliothèque ; la pastille passe sur le bouton « Outils ».
+const toolsButton = (page: Page) => page.getByRole('banner').getByRole('button', { name: 'Outils', exact: true });
 const heading = (page: Page, name: string) => page.getByTestId('library-heading').filter({ hasText: name });
 const entry = (page: Page, text: string) => page.getByTestId('library-entry').filter({ hasText: text });
 
@@ -35,7 +37,8 @@ const entry = (page: Page, text: string) => page.getByTestId('library-entry').fi
  */
 async function counters(page: Page, unused: boolean) {
   const tab = page.getByRole('tab', { name: /Bibliothèque/ });
-  await ((await tab.count()) ? tab : libraryLink(page)).click();
+  if (await tab.count()) await tab.click();
+  else await menu(page, 'Outils', 'Bibliothèque');
   const marks = page.getByTestId('library').getByTestId('unused-mark');
   const count = heading(page, 'Questions').getByTestId('unused-count');
   if (unused) {
@@ -55,10 +58,10 @@ async function counters(page: Page, unused: boolean) {
 // Exemple : seule la structure « souscripteur » n'est référencée par rien.
 test('EVO-028-001, EVO-028-006, EVO-028-008, EVO-028-009, EVO-028-010, EVO-028-013 — question inutilisée : indicateur, message, compteurs ; « utilisée dans » inchangé', async ({ page }) => {
   const errors = await open(page);
-  // Onglet fermé : nombre total sur le lien « Bibliothèque ».
-  await expect(libraryLink(page).getByTestId('unused-total')).toHaveText('1');
-  await expect(total(page)).toHaveAttribute('title', '1 élément de bibliothèque inutilisé');
-  await libraryLink(page).click();
+  // Onglet fermé : nombre total sur le bouton « Outils » (EVO-030-026).
+  await expect(toolsButton(page).getByTestId('unused-total')).toHaveText('1');
+  await expect(toolsButton(page).getByTestId('unused-total')).toHaveAttribute('title', '1 élément de bibliothèque inutilisé');
+  await menu(page, 'Outils', 'Bibliothèque');
   // Onglet ouvert : nombre total sur l'onglet.
   await expect(page.getByRole('tab', { name: /Bibliothèque/ }).getByTestId('unused-total')).toHaveText('1');
   await expect(heading(page, 'Questions').getByTestId('unused-count')).toHaveText('(1 inutilisée)');
@@ -84,7 +87,7 @@ test('EVO-028-002, EVO-028-003, EVO-028-006, EVO-028-007, EVO-028-008, EVO-028-0
   // Existant inchangé : bandeau « aucun appelant », avertissement dans le panneau des problèmes du fragment.
   await expect(page.getByTestId('fragment-banner')).toContainText('aucun appelant');
   await expect(page.getByTestId('fragment-view').getByTestId('problems')).toContainText('Fragment inutilisé');
-  await libraryLink(page).click();
+  await menu(page, 'Outils', 'Bibliothèque');
   await expect(heading(page, 'Fragments').getByTestId('unused-count')).toHaveText('(1 inutilisé)');
   const mark = entry(page, 'Nouveau fragment').getByTestId('unused-mark');
   await mark.hover();

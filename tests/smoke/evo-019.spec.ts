@@ -2,19 +2,20 @@ import { test, expect, type Page } from '@playwright/test';
 import { pathToFileURL } from 'node:url';
 import { resolve } from 'node:path';
 import { readFileSync } from 'node:fs';
+import { menu } from './support/menus';
 
 const appUrl = pathToFileURL(resolve('dist/index.html')).href;
 const fr = (s: string) => ({ fr: s });
 
 async function exportText(page: Page): Promise<string> {
   const download = page.waitForEvent('download');
-  await page.getByTestId('export').click();
+  await menu(page, 'Fichier', 'Exporter le bundle');
   return readFileSync(await (await download).path(), 'utf8');
 }
 
 async function importText(page: Page, text: string) {
   const chooser = page.waitForEvent('filechooser');
-  await page.getByRole('button', { name: 'Ouvrir / importer…' }).click();
+  await menu(page, 'Fichier', 'Importer');
   await (await chooser).setFiles({ name: 'projet.bundle.json', mimeType: 'application/json', buffer: Buffer.from(text) });
 }
 

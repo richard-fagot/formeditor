@@ -4,6 +4,7 @@ import { resolve } from 'node:path';
 import { readFileSync } from 'node:fs';
 import { inflateRawSync } from 'node:zlib';
 import { importExample } from './support/example';
+import { menu } from './support/menus';
 
 // EVO-029 : export de l'inventaire des données (amorce RGPD) en xlsx.
 const appUrl = pathToFileURL(resolve('dist/index.html')).href;
@@ -82,7 +83,7 @@ test('EVO-029-001 / EVO-029-004 / EVO-029-008 — palette « Exporter l’invent
 
 test('EVO-029-006 — raccourci associé dans les Paramètres : lance l’export', async ({ page }) => {
   await open(page);
-  await page.getByTestId('open-settings').click();
+  await menu(page, 'Outils', 'Paramètres');
   const row = page.getByTestId('shortcut-questionnaire.exportInventory');
   await expect(row).not.toContainText('Shift');
   await row.getByRole('button', { name: /Ajouter un raccourci/ }).click();

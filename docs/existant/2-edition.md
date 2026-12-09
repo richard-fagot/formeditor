@@ -223,7 +223,7 @@ Partie de l'inventaire : index, état au commit et conventions dans `docs/EXISTA
 ### Suppression d'un questionnaire (EVO-027)
 
 **Comportement observable**
-- Cmd `questionnaire.delete` : menu contextuel de l'onglet ou du bouton de réouverture (« Supprimer »), palette (« Supprimer le
+- Cmd `questionnaire.delete` : menu contextuel de l'onglet ou de l'item du menu « Questionnaire » (« Supprimer »), palette (« Supprimer le
   questionnaire », questionnaire actif), bouton « Supprimer » des propriétés du questionnaire. Aucun raccourci.
 - Confirmation `window.confirm` : « Supprimer le questionnaire « titre » ? » (titre dans la langue du contenu, sinon langue
   par défaut, sinon clé), puis « Il est validé. », « n commentaires seront supprimés. », « n boutons de renvoi le ciblent. »,
