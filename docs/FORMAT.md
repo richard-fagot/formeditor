@@ -879,8 +879,8 @@ en contenir : le moteur cible peut les vérifier à son tour.
 | `unknownReference` | Clé, alias, variable système ou champ inconnu (y compris noms relatifs d'une entrée dynamique tirée d'une liste système). |
 | `unknownFilterReference` | Clé de question écrite nue dans un filtre (écrire `$$.cle`). |
 | `unknownReference` (filtre, EVO-031) | Paramètre `ref` = le nom nu (`udd`) pour le filtre de la source d'une entrée dynamique. Nom nu d'un filtre absent des champs des éléments filtrés (champs déclarés d'une liste système, champs d'une structure) ; champs inconnus (autre source) : noms non vérifiés. |
-| `dynamicSourceNotList` | Avertissement (EVO-031) : la source (`from`) d'une entrée dynamique désigne une question ou une variable système dont le type n'est pas une liste. |
-| `notGuaranteed` | Référence à une question qui n'est pas posée sur tous les chemins menant à l'expression (sauf dans `$exists(…)` ou dans le texte d'une variante dont la condition la teste). |
+| `dynamicSourceNotList` | Avertissement (EVO-031, restreint par EVO-032) : la source (`from`) d'une entrée dynamique désigne une réponse booléen ou adresse, ou une variable système booléen (une valeur unique d'un autre type donne une option). |
+| `notGuaranteed` | Référence à une question qui n'est pas posée sur tous les chemins menant à l'expression (sauf dans `$exists(…)`, dans le texte d'une variante dont la condition la teste, ou dans une entrée de choix dont la condition d'affichage — ou celle de son groupe — est exclue sur chaque chemin où la question n'est pas posée, EVO-032). |
 | `duplicateKey`, `invalidKey` | Clé en double ou hors `snake_case` / réservée (§2). |
 | `missingStart`, `unreachable`, `deadEnd` | Départ introuvable, nœud inaccessible (depuis le départ, ou l'entrée d'un fragment), nœud sans sortie qui n'est pas une fin (hors fragment : ses nœuds sans arête sortante sont ses sorties). |
 | `noElse`, `multipleElse` | Plusieurs arêtes sortantes sans « sinon » ; plusieurs « sinon ». |

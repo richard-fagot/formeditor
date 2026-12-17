@@ -58,4 +58,4 @@ Dépend de `core/model`, `core/expressions`.
 - Pas de validation des réponses ici : voir `core/validation` (`validateAnswer`).
 
 ## Tests
-`runtime.test.ts`, `fragments.test.ts` (milieu, départ, sorties, `ident.majeur = false`, deux usages, imbrication, entrée réglée), `trace.test.ts`, `options.test.ts`, `groups.test.ts`, `dont-know.test.ts`, `country.test.ts`, `hidden-fields.test.ts`, `required.test.ts`, `suggestions.test.ts`, `outline.test.ts` ; `tests/reference/paths.test.ts` rejoue `examples/*/chemins/*.json`.
+`runtime.test.ts`, `fragments.test.ts` (milieu, départ, sorties, `ident.majeur = false`, deux usages, imbrication, entrée réglée), `trace.test.ts`, `options.test.ts`, `groups.test.ts`, `dont-know.test.ts`, `country.test.ts`, `hidden-fields.test.ts`, `required.test.ts`, `suggestions.test.ts`, `outline.test.ts`, `single-source.test.ts` (source à valeur unique, EVO-032) ; `tests/reference/paths.test.ts` rejoue `examples/*/chemins/*.json`.

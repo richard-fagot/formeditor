@@ -86,6 +86,42 @@ Seules les exigences font foi. Les problèmes cités relèvent des vérification
 - EVO-032-014, EVO-032-017 : confirmer comment les champs de structure et les nœuds fragment apparaissent dans ce calcul.
 - EVO-032-007 : confirmer que « Ne sais pas » sur un choix unique ne donne aucune option.
 
+## Analyse
+
+Conclusion : réalisable sans arbitrage, sans changement de format ni de moteur.
+
+- **EVO-032-008, 010 (calcul par chemin)** : l'analyse existante (`guaranteedBefore`, intersection sur les prédécesseurs) ne garde pas la mémoire des arêtes suivies. Elle reste le premier filtre : une clé garantie n'est jamais signalée. Pour une clé non garantie citée par une entrée de choix sous condition, un parcours d'états (nœud, ensemble des conditions exclues — au plus deux : entrée et groupe) part du départ du graphe (`src/core/validation/protection.ts`). Une arête qui pose la clé coupe le chemin ; une arête qui pose une réponse citée par une condition remet son exclusion à faux (réponse posée au nœud quitté : comptée avant l'exclusion constatée en le quittant) ; une arête suivie qui laisse de côté une candidate portant la condition (évaluée avant, ou arête suivie « sinon ») l'exclut. La question est signalée si un état « aucune exclusion » l'atteint. Nombre d'états ≤ 4 × nœuds : pas d'explosion, boucles comprises (états déjà vus ignorés).
+- **EVO-032-014, 017** : un champ choix de structure est contrôlé au nœud de la structure, dans le graphe où elle se trouve (même parcours). Un nœud fragment est un pas unique : les clés qu'il pose sont celles garanties à ses sorties (`generated`, préfixées par l'alias) ; ses arêtes internes ne sont pas parcourues ; ses arêtes sortantes excluent selon les candidates du glossaire (sortie X : celles de X et celles sans sortie).
+- **EVO-032-007** : « Ne sais pas » sur un choix unique enregistre la réponse `null` (`dontKnowAnswer`) : `choiceOptions` n'en tire aucun élément, donc aucune option. « Autre » vaut `other`, écartée (EVO-032-022). Les EVO-032-005 à 007 et 022 étaient déjà le comportement du moteur : couverts par des tests.
+- **Conditions citées** : les conditions d'affichage de l'entrée et de son groupe sont transmises aux expressions de l'entrée (`ExprLocation.entryWhen`, `core/references`) ; la condition elle-même n'en reçoit pas (EVO-032-015). Libellé et valeur d'une entrée dynamique sont évalués sur chaque élément et n'étaient déjà pas soumis à « n'est pas posée » : la protection les couvre sans effet visible.
+- **« pas une liste »** : avertissement limité aux réponses booléen et adresse et aux variables système booléen (désignées directement) ; un champ de structure ou une expression calculée n'est toujours pas contrôlé.
+- **Critère « projet Déclaration de sinistres »** : le projet de l'utilisateur n'est pas dans le dépôt ; le cas RC est reproduit (Vitest, test de fumée). Exemple du dépôt et tests de référence inchangés.
+
+| ID | Test(s) |
+| --- | --- |
+| EVO-032-001 | `src/core/validation/dynamic-source.test.ts` « EVO-032-001 EVO-032-002 EVO-032-003 EVO-032-004 … » |
+| EVO-032-002 | idem |
+| EVO-032-003 | idem |
+| EVO-032-004 | idem |
+| EVO-032-005 | `src/core/runtime/single-source.test.ts` « EVO-032-005 … » ; `tests/smoke/evo-032.spec.ts` « EVO-032-021 EVO-032-005 EVO-032-007 … » |
+| EVO-032-006 | `src/core/runtime/single-source.test.ts` « EVO-032-006 … » |
+| EVO-032-007 | `src/core/runtime/single-source.test.ts` « EVO-032-007 … » ; `tests/smoke/evo-032.spec.ts` |
+| EVO-032-008 | `src/core/validation/entry-protection.test.ts` « EVO-032-008 EVO-032-011 … » |
+| EVO-032-009 | `entry-protection.test.ts` « EVO-032-009 EVO-032-011 … » |
+| EVO-032-010 | `entry-protection.test.ts` « EVO-032-010 EVO-032-018 EVO-032-011 … », « EVO-032-010 EVO-032-011 — boucle … » |
+| EVO-032-011 | `entry-protection.test.ts` (tests des règles 008 à 010, 012, 018) |
+| EVO-032-012 | `entry-protection.test.ts` « EVO-032-012 EVO-032-011 … » |
+| EVO-032-013 | `entry-protection.test.ts` « EVO-032-013 … » |
+| EVO-032-014 | `entry-protection.test.ts` « EVO-032-014 … » |
+| EVO-032-015 | `entry-protection.test.ts` « EVO-032-015 … » |
+| EVO-032-016 | `entry-protection.test.ts` « EVO-032-016 … » |
+| EVO-032-017 | `entry-protection.test.ts` « EVO-032-017 … » |
+| EVO-032-018 | `entry-protection.test.ts` « EVO-032-010 EVO-032-018 EVO-032-011 … » |
+| EVO-032-019 | `entry-protection.test.ts` « EVO-032-019 … » |
+| EVO-032-020 | `entry-protection.test.ts` « EVO-032-020 … » |
+| EVO-032-021 | `entry-protection.test.ts` « EVO-032-021 … » ; `tests/smoke/evo-032.spec.ts` « EVO-032-021 … » |
+| EVO-032-022 | `src/core/runtime/single-source.test.ts` « EVO-032-022 … » |
+
 ## Exigences abrogées
 
 | ID | Remplacée par | Version |
