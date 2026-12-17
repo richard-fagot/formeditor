@@ -895,7 +895,7 @@ L'exemple fourni ne produit aucun problème.
 
 ## 14. Exemple commenté
 
-`exemple/` : déclaration d'un sinistre par un adhérent connecté (langues `fr`, `en`), et demande de remboursement (`demande_remboursement - 1.0.4 - final.json`, version 7 ; champs masqués, version 8).
+`exemple/` : déclaration d'un sinistre par un adhérent connecté (langues `fr`, `en`), et demande de remboursement (`demande_remboursement - 1.0.4.json`, version 7 ; champs masqués, version 8).
 
 | Fonctionnalité | Où |
 | --- | --- |
@@ -921,7 +921,7 @@ L'exemple fourni ne produit aucun problème.
 | Mail, téléphone, adresse, civilité (version 6) : structure de bibliothèque non utilisée par le questionnaire (civilité obligatoire, téléphone mobile, adresse à vérifier) | `lq_souscripteur` (bibliothèque) |
 | Champs masqués (version 8) : structure `identite` (7 champs, tous obligatoires) réduite à nom, prénom, mail dans une instance ; `{identite.mail}` dans la fin | `q_remboursement` : `n_rappel` → `lq_identite`, `n_fin_remboursement` ; chemins `remboursement_*.json` |
 | Surcharge du caractère obligatoire (version 10, §6.1) : téléphone obligatoire en bibliothèque, rendu facultatif dans un fragment (laissé vide) ; question d'un fragment rendue facultative depuis un questionnaire | `blk_identite_tiers` : `bn_telephone` → `lq_telephone` (chemins `ud_tiers_inconnu.json`, `ud_vol_avec_boucle.json`) ; `q_remboursement` : `n_ident.requiredOverrides` |
-| Formulaire validé (version 11) : `status: "validated"`, `validatedAt` ; la déclaration de sinistre reste non validée | `demande_remboursement - 1.0.4 - final.json` |
+| Formulaire validé (version 11) : `status: "validated"`, `validatedAt` ; la déclaration de sinistre reste non validée | `demande_remboursement - 1.0.4.json` |
 | Versions (version 14) : questionnaire validé `1.0.4` et ses versions de référence (fragment et structure validés) ; déclaration provisoire `1.0.5` avec les versions actuelles des éléments utilisés (tous validés) ; structure de bibliothèque provisoire `0.1.0` (`lq_souscripteur`, non utilisée) | `demande_remboursement - 1.0.4.json`, `declaration_sinistre - 1.0.5.json` : `libraryVersions` ; `bibliotheque.json` : `version`, `status` |
 | Nœud Renvoi (version 15, §6.2) : bris de matériel associatif renvoyé vers la demande de remboursement (cible questionnaire, deux toggles) ou vers le type de sinistre à rectifier (cible nœud), bouton Terminer « Abandonner » | `n_renvoi`, `n_fin_renvoi`, arête `e_type_renvoi` (aucun chemin attendu ne l'emprunte) |
 | Suggestions d'un champ texte (version 12) : nom d'une victime, suggestion tirée du nom de l'assuré (`$substringAfter(sys.nom_assure, ' ')`, valeur unique) | `n_victimes` : champ `nom` |
