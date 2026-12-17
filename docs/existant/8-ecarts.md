@@ -7,12 +7,12 @@ Partie de l'inventaire : index, état au commit et conventions dans `docs/EXISTA
 
 ### 1. Coque, commandes et transverse
 
-Fiches lues : EVO-002, EVO-004, EVO-015 (commandes et coque), EVO-022, EVO-023, EVO-024, EVO-025, EVO-026, EVO-027, EVO-030.
+Fiches lues : EVO-002, EVO-004, EVO-015 (commandes et coque), EVO-022, EVO-023, EVO-024, EVO-025, EVO-026, EVO-027, EVO-030, EVO-033 (aucun écart code ↔ fiche).
 
 - **EVO-022, « Le JSON contient `version` et `statut` (`final` | `provisoire`) »** : respecté différemment — le fichier porte
-  `status` avec les valeurs `draft` / `validated` (pas de champ `statut`, pas de valeurs `final`/`provisoire`) ; seuls les
-  noms de fichiers emploient `final`/`provisoire`. Choix documenté dans l'Analyse §3 de la fiche. Preuve :
-  `src/format/files.ts:48`, `src/format/files.ts:27`.
+  `status` avec les valeurs `draft` / `validated` (pas de champ `statut`, pas de valeurs `final`/`provisoire`) ; les
+  noms de fichiers n'emploient plus `final`/`provisoire` depuis EVO-033. Choix documenté dans l'Analyse §3 de la fiche. Preuve :
+  `src/format/files.ts:47`, `src/format/files.ts:25-28`.
 - **EVO-022, « Quand je modifie la version d'un élément de bibliothèque, alors la liste des questionnaires qui l'utilisent
   est affichée »** : respecté différemment — la liste est affichée en permanence sous le champ, pas en réaction à la
   modification. Preuve : `src/ui/library/ItemVersion.tsx:33-35`.
@@ -125,12 +125,12 @@ Fiches lues : EVO-002, EVO-004, EVO-015 (commandes et coque), EVO-022, EVO-023, 
 
 Contrôle automatique : les 101 noms de propriétés déclarés dans les schémas apparaissent tous dans `docs/FORMAT.md` ; l'exemple est valide pour les schémas en version 15 (`tests/reference`) ; la table §16 de FORMAT.md (l.977-992) correspond aux étapes de `MIGRATIONS` ; `formatVersion` 15 partout (FORMAT.md l.1, 38, 975 ; `documents.ts:5` ; exemple). Écarts relevés :
 
-1. **Nom de fichier dans le schéma projet** : `project.schema.json:143` décrit `file` comme « `<clé>.json` », alors que l'export écrit `<clé> - <version> - <final|provisoire>.json` (`files.ts:26-29`, FORMAT.md l.132, l.174). Ce schéma est livré tel quel dans le kit.
+1. **Nom de fichier dans le schéma projet** : `project.schema.json:143` décrit `file` comme « `<clé>.json` », alors que l'export écrit `<clé> - <version>.json` (`files.ts:25-28`, FORMAT.md l.132, l.174). Ce schéma est livré tel quel dans le kit.
 2. **`file` dans le bundle** : FORMAT.md l.132 annonce le nommage EVO-022 pour `questionnaires[].file`, mais seul `exportFiles` le réécrit (`files.ts:74`) ; en mémoire et donc dans le bundle, la valeur reste celle de la création (`<clé>.json`, `project-commands.ts:63`, `duplicate.ts:48` ; `questionnaire.json`, `store.ts:139`) ou du dernier import.
 3. **Statut `"draft"` dans un bundle** : FORMAT.md l.180-181 (« `status` et `libraryVersions` n'y figurent que pour un questionnaire validé ») est vrai pour l'édition (`questionnaire-edits.ts:51-54` supprime les propriétés) mais un bundle importé contenant `status: "draft"` le conserve (`files.ts:131-134`, aucun `importedQuestionnaire` sur le bundle) et le réexporte.
 4. **Règles annoncées non portées par les schémas** (FORMAT.md les présente comme règles, le schéma ne les vérifie pas) : `validatedAt` « présente seulement si `status` vaut `validated` » (FORMAT.md l.165 ; `questionnaire.schema.json:46` sans dépendance) ; `defaultLanguage` « présente dans `languages` » (FORMAT.md l.129 ; `project.schema.json:93`, simple description) ; mots réservés interdits comme clé (FORMAT.md l.109-110 ; `key` = pattern seul, `common.schema.json:71`) ; `exit` « dans un fragment uniquement » (FORMAT.md l.239 le dit lui-même : « règle non vérifiée ») ; `redirect` « questionnaire uniquement » (FORMAT.md l.238, l.857 ; la définition `node` est partagée par `library.schema.json:65`). FORMAT.md l.863-864 précise que ces vérifications sont celles de l'éditeur, non bloquantes.
 5. **`formatVersion`** : FORMAT.md l.38 « entier, actuellement 15 » ; le schéma accepte tout entier ≥ 1 (`common.schema.json:623-626`) : un document validé seul (hors `importFiles`) n'est pas contraint à la version 15.
-6. **Nom du layout d'un questionnaire** : FORMAT.md l.35 « `<nom du questionnaire>.layout.json` » ; le code produit `<clé> - <version> - <final|provisoire>.layout.json` (`files.ts:15, 82`) ; EVO-011 l.159 et EVO-008 l.185 parlent encore de `<clé>.layout.json` (antérieurs à EVO-022). Formulation imprécise plutôt que contradiction.
+6. **Nom du layout d'un questionnaire** : FORMAT.md l.35 « `<nom du questionnaire>.layout.json` » ; le code produit `<clé> - <version>.layout.json` (`files.ts:15, 83`) ; EVO-011 l.159 et EVO-008 l.185 parlent encore de `<clé>.layout.json` (antérieurs à EVO-022). Formulation imprécise plutôt que contradiction.
 7. **EVO-022 vs migration** : la section « Impacts » d'EVO-022 (l.108-109) prévoit une migration qui initialise les versions de référence et mentionne un champ `statut` ; la migration 13 → 14 ne change que le numéro (`migrate.ts:89`) et il n'y a pas de champ `statut`. L'analyse de la même fiche (l.147-153) justifie ces deux choix ; FORMAT.md l.991 est conforme au code.
 8. **EVO-020** (l.12, l.22) cite la version 13 : antérieur à EVO-022, sans effet sur le code.
 9. Schémas : aucune mention obsolète (`tristate`, `block`) ; les mentions de version (`common.schema.json:322, 330, 363`) sont exactes.
