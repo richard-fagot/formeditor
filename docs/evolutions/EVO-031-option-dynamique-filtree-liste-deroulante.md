@@ -1,7 +1,7 @@
 ---
 id: EVO-031
 titre: Option dynamique filtrée et liste déroulante
-statut: en cours
+statut: fait 2026-12-17
 version: 1.0
 qualificatif: final
 derniere_exigence: EVO-031-042
