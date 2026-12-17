@@ -2,7 +2,7 @@
 id: EVO-031
 titre: Option dynamique filtrée et liste déroulante
 statut: fait 2026-12-17
-version: 1.0
+version: 1.1
 qualificatif: final
 derniere_exigence: EVO-031-042
 depend_de: []
@@ -63,7 +63,6 @@ Non normatif. Fiche littérale : [EVO-031 — Option dynamique filtrée et liste
 | --- | --- |
 | EVO-031-013 | Quand un nom nu du filtre ne correspond à aucun champ connu des éléments de la source, l’éditeur signale l’erreur « Référence inconnue « `<nom>` » ». |
 | EVO-031-014 | Les champs connus des éléments sont les champs déclarés de la variable système liste source, ou les champs de la structure source ; quand ils ne sont pas connus, l’éditeur ne vérifie pas les noms nus du filtre. |
-| EVO-031-015 | Quand le type de la source est connu et n’est pas une liste, l’éditeur signale l’avertissement « La source de l’option dynamique n’est pas une liste : `<source>` ». |
 | EVO-031-016 | Quand le filtre cite `$$.<clé>` d’une question posée après, l’éditeur le signale comme pour toute expression (module commun des vérifications). |
 
 ### Réglage « Présentation »
@@ -133,12 +132,14 @@ Non normatif. Fiche littérale : [EVO-031 — Option dynamique filtrée et liste
 
 | ID | Remplacée par | Version |
 | --- | --- | --- |
+| EVO-031-015 | EVO-032-001 à EVO-032-004 | 1.1 |
 
 ## Historique
 
 | Version | Date | Ajoutées | Abrogées | Motif |
 | --- | --- | --- | --- | --- |
 | 1.0 | 2026-12-17 | EVO-031-001 à EVO-031-042 (EVO-031-019 retirée en relecture, numéro non réutilisé) | — | Création |
+| 1.1 | 2026-12-17 | — | EVO-031-015 | Source à valeur unique acceptée (EVO-032) |
 
 ## Analyse
 
