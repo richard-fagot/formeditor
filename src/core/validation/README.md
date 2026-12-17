@@ -62,5 +62,5 @@ nœud Renvoi (EVO-024, `redirect-check.ts`, `property` = `buttons[i]`) : erreurs
 
 ## Filtres (EVO-031)
 Noms nus d'un filtre vérifiés seulement si les champs des éléments sont connus (`itemFieldsKnown` : liste système, ou structure ;
-la base vient de `filterReferences(…).base`) ; sinon ignorés. `sys.…` dans un filtre est un chemin racine (`core/expressions`).
+la base vient de `filterReferences(…).base`) ; sinon ignorés. Filtre de la source d'une entrée dynamique : `unknownReference` cite le nom nu (`ref: 'udd'`, EVO-031-013). `sys.…` dans un filtre est un chemin racine (`core/expressions`).
 Tests : `dynamic-source.test.ts`.

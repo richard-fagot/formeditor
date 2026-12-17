@@ -19,15 +19,15 @@ describe('EVO-031 : vérifications de la source d’une entrée dynamique', () =
     const w = withSource('sys.sinistres[natur = sys.nom_assure]');
     const unknown = found(w).find((i) => i.code === 'unknownReference')!;
     expect(unknown.severity).toBe('error');
-    expect(describeIssue(unknown, 'fr')).toBe('Référence inconnue « sys.sinistres.natur »');
-    expect(codes(w)).toEqual(['unknownReference:sys.sinistres.natur']);
+    expect(describeIssue(unknown, 'fr')).toBe('Référence inconnue « natur »');
+    expect(codes(w)).toEqual(['unknownReference:natur']);
     // `sys.nom_assure` et un champ déclaré : aucun problème.
     expect(codes(withSource('sys.sinistres[nature = sys.nom_assure]'))).toEqual([]);
   });
 
   it('EVO-031-014 — champs connus : liste système déclarée ou structure ; sinon noms non vérifiés', () => {
-    expect(codes(withSource('victimes[agee > 1]'))).toContain('unknownReference:victimes.agee');
-    expect(codes(withSource('victimes[hospitalise = true]'))).not.toContain('unknownReference:victimes.hospitalise');
+    expect(codes(withSource('victimes[agee > 1]'))).toContain('unknownReference:agee');
+    expect(codes(withSource('victimes[hospitalise = true]'))).not.toContain('unknownReference:hospitalise');
     const free = withSource('sys.codes[n = 1]', (w) => void w.project.systemState.push({ name: 'codes', type: 'list' }));
     expect(codes(free)).toEqual([]);
     expect(codes(withSource("type_sinistre[nom = 'x']")).filter((c) => c.startsWith('unknown'))).toEqual([]);

@@ -126,7 +126,9 @@ export function checkReferences(ws: Workspace): Issue[] {
     for (const r of new Set(unknown.map((x) => x.join('.')))) {
       const key = fromFilter.get(r);
       const known = key !== undefined && scopes.every((s) => resolvePath(s, [key]));
-      out.push(known ? issue('unknownFilterReference', f.loc.owner, where, { ref: r, key: key! }) : issue('unknownReference', f.loc.owner, where, { ref: r }));
+      // EVO-031-013 : filtre de la source d'une entrée dynamique → nom nu du filtre (« udd »).
+      const shown = key !== undefined && f.loc.property.endsWith('.from') ? key : r;
+      out.push(known ? issue('unknownFilterReference', f.loc.owner, where, { ref: r, key: key! }) : issue('unknownReference', f.loc.owner, where, { ref: shown }));
     }
     if (unknown.length || hidden.size) continue;
     if (f.kind === 'expr' && f.loc.property.endsWith('.from') && !isListSource(scopes[0]!, f.text)) {

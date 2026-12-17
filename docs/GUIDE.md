@@ -811,7 +811,7 @@ Concerne le choix unique et le choix multiple. Le booléen n'a pas d'options (§
   (arête suivie surlignée, `true` / `false` / « sinon » / « erreur »), « Valeurs courantes » (réponses et `sys` ; le groupe
   de l'option choisie apparaît sous `<clé>_group`, « Ne sais pas » sous `<clé>_nsp`, le pays d'un téléphone ou d'une adresse
   sous `<clé>_pays`, à côté de la valeur normalisée), « Options dynamiques » (une ligne « source → n élément(s)
-  retenu(s) » par option dynamique de la page, filtre appliqué). Sur une page d'un fragment, un bandeau « Dans le fragment : »
+  retenu(s) » par option dynamique de la page ; le nombre applique le filtre, mais pas la « Condition d'affichage » de l'entrée). Sur une page d'un fragment, un bandeau « Dans le fragment : »
   donne le chemin des alias et le nom du fragment ; le chemin parcouru écrit ses questions `alias.cle`. Sur la dernière page
   d'un fragment (ou quand l'arête retenue mène à une sortie nommée), « Puis, à la sortie du fragment : » liste ensuite les
   arêtes du nœud fragment de l'appelant, évaluées avec ses réponses. `[cmd: preview.toggleDebug]`
@@ -855,7 +855,7 @@ ou palette « Problèmes ») ; un clic sur un problème sélectionne le nœud ou
 - **Expression invalide « … » : …** — Erreur de syntaxe → corriger l'expression (guillemets, parenthèses, opérateurs §8).
 - **Référence inconnue « … »** — Clé ou variable inexistante (faute, question supprimée) → corriger le nom ou créer la question / variable.
 - **Référence inconnue « x » : dans un filtre, un nom désigne un champ de l’élément…** → écrire `$$.cle` pour une réponse.
-- **Référence inconnue « sys.amicales.udd »** (filtre d'une option dynamique) — Le nom du filtre (`udd`) n'est pas un champ
+- **Référence inconnue « udd »** (filtre d'une option dynamique) — Le nom du filtre (`udd`) n'est pas un champ
   des éléments de la liste (champs déclarés dans « État du système », ou champs de la structure) → corriger le nom. Pour une
   liste sans champs déclarés, les noms du filtre ne sont pas vérifiés.
 - **La source de l’option dynamique n’est pas une liste : …** — Avertissement : la référence après `$` désigne une question

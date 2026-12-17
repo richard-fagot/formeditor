@@ -228,7 +228,7 @@ test('EVO-031-009 EVO-031-010 EVO-031-012 EVO-031-013 — source filtrée édit�
 
   // EVO-031-013 : nom inconnu dans le filtre → « Référence inconnue » dans « Problèmes ».
   await quick.fill('$sys.amicales[udd = sys.ud]');
-  await expect(page.getByTestId('problems')).toContainText('Référence inconnue « sys.amicales.udd »');
+  await expect(page.getByTestId('problems')).toContainText('Référence inconnue « udd »');
   expect(errors).toEqual([]);
 });
 

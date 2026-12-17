@@ -154,8 +154,8 @@ expressions sont préservées (la réécriture ne s'applique qu'en présence de 
 toute variable système.
 
 **EVO-031-013, EVO-031-014 — champs connus.** Diagnostic existant réutilisé : un nom nu de filtre prolonge le chemin filtré
-(`sys.amicales.udd`), inconnu de la portée → « Référence inconnue « sys.amicales.udd » » (le message cite le chemin
-complet, qui contient le nom). Les champs connus viennent de la portée (`core/references`) : champs déclarés (« Schéma des
+(`sys.amicales.udd`), inconnu de la portée → pour le filtre de la source d'une entrée dynamique, le message cite le nom nu :
+« Référence inconnue « udd » » (les autres expressions gardent le chemin). Les champs connus viennent de la portée (`core/references`) : champs déclarés (« Schéma des
 objets de la liste ») de la variable système liste, ou champs de la structure source. `filterReferences` rend en plus la
 base filtrée ; quand elle désigne autre chose qu'une liste système ou une structure (texte, choix…), les noms du filtre ne
 sont pas vérifiés ; une liste système sans schéma accepte déjà tout nom (`resolvePath`). EVO-031-015 : la source est le
