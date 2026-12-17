@@ -5,7 +5,8 @@ Résolution des clés et espaces de noms, index des usages, renommage propagé. 
 ## API
 - Parcours : `mapWorkspace(ws, mapper)`, `mapGraph`, `mapQuestion`, `collectExpressions(ws)`. Le `mapper`
   reçoit chaque texte (`'expr'` ou `'template'`) avec sa localisation (`ExprLocation` : propriétaire,
-  nœud/arête, propriété, `structure` si champ de structure, `relative` si évalué par élément d'une entrée dynamique — `label` / `value` de `options[i]`, avec `source` = son `from`).
+  nœud/arête, propriété, `structure` si champ de structure, `relative` si évalué par élément d'une entrée dynamique — `label` / `value` de `options[i]`, avec `source` = son `from` ;
+  `entryWhen` : conditions d'affichage du groupe et de l'entrée de choix dont relève l'expression, hors sa propre condition, EVO-032).
 - Portée : `questionnaireScope(ws, qId)`, `fragmentScope(ws, fragmentId, callers?)` (`callers` : appelants retenus, type `Caller` ;
   défaut : tous, un fragment appelant apporte ses propres appelants ; `[]` : clés du fragment et `sys` seulement), `structureScope(outer, structure)`,
   `resolvePath(scope, path)` ; une variable système (et un champ de liste) porte `type`, `description`, `caption` (libellé, EVO-005) et `values` (énumération) pour l'autocomplétion ; `questionOfNode(ws, node)` (question effective, libellé surchargé, champs masqués retirés : absents de la portée, EVO-009) ;

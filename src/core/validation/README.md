@@ -27,8 +27,8 @@ Dépend de `core/model`, `core/expressions`, `core/references`, `core/runtime` (
 
 ## Vérifications (codes)
 `invalidExpression`, `unknownReference`, `unknownFilterReference` (clé de question nue dans un filtre : `$$.cle` suggéré),
-`dynamicSourceNotList` (EVO-031, avertissement : `from` d'une entrée dynamique — chemin seul, filtre retiré par `sourcePath` — désignant une question
-hors choix multiple et structure, ou une variable `sys.x` hors liste ; type inconnu : rien), `duplicateKey`, `invalidKey`, `unreachable`, `deadEnd`,
+`dynamicSourceNotList` (EVO-031 restreint par EVO-032, avertissement : `from` d'une entrée dynamique — chemin seul, filtre retiré par `sourcePath` — désignant une
+réponse booléen ou adresse, ou une variable `sys.x` booléen ; valeur unique d'un autre type : une option, rien ; type inconnu : rien), `duplicateKey`, `invalidKey`, `unreachable`, `deadEnd`,
 `exitNotConnected`, `unknownExit`, `loopWithoutExit`, `noElse`, `multipleElse`, `notGuaranteed`,
 `missingTranslation`, `libraryMissing`, `missingStart`, `duplicateGroup`, `reservedGroupCode`, `emptyGroup`,
 `implicitExitNotConnected`, `fragmentEntry`, `fragmentNoExit`, `fragmentCycle`, `unusedFragment`, `endInFragment`, `expectedKeyMissing`, `hiddenField`,
@@ -43,6 +43,11 @@ nœud Renvoi (EVO-024, `redirect-check.ts`, `property` = `buttons[i]`) : erreurs
 - `missingStart` n'est pas signalé sur un graphe vide (questionnaire neuf) ; le premier nœud ajouté devient le départ (`app/store`).
 - `notGuaranteed` ignore les références testées par `$exists(…)` et, dans une variante de libellé, celles
   déjà présentes dans la condition de la variante.
+- Condition d'affichage protectrice (EVO-032, `protection.ts`) : pour une expression d'entrée de choix (`loc.entryWhen` : conditions
+  du groupe et de l'entrée, hors la condition elle-même), une clé non garantie n'est pas signalée si `protectedOnAllPaths` : parcours
+  d'états (nœud, conditions exclues) depuis le départ ; arête posant la clé : chemin coupé ; réponse citée posée : exclusion annulée ;
+  arête suivie alors qu'une candidate (même origine ; sortie X : X et sans sortie) portant la même condition (`normalizeCondition` :
+  blancs hors littéraux retirés) est évaluée avant, ou « sinon » suivi : exclusion. Nœud fragment = un pas.
 - Expressions d'un fragment : une référence hors de ses propres clés (et de `sys`) est une **clé attendue de l'appelant** (`expectedKeys`) ;
   absente chez un appelant → `expectedKeyMissing` dans cet appelant, sur chaque nœud qui appelle le fragment ; absente chez tous
   (ou sans appelant) → aussi `unknownReference` dans le fragment. Seules ses propres clés sont soumises à `notGuaranteed`.
@@ -58,9 +63,9 @@ nœud Renvoi (EVO-024, `redirect-check.ts`, `property` = `buttons[i]`) : erreurs
 - Le typage des expressions se limite à la syntaxe et à l'existence des références.
 
 ## Tests
-`validation.test.ts` (l'exemple ne doit produire **aucun** problème), `groups.test.ts`, `dont-know.test.ts`, `contact.test.ts`, `fragments.test.ts`, `hidden-fields.test.ts`, `suggestions.test.ts` (expression des suggestions d'un texte, EVO-016), `redirect.test.ts` (nœud Renvoi, EVO-024).
+`validation.test.ts` (l'exemple ne doit produire **aucun** problème), `groups.test.ts`, `dont-know.test.ts`, `contact.test.ts`, `fragments.test.ts`, `hidden-fields.test.ts`, `suggestions.test.ts` (expression des suggestions d'un texte, EVO-016), `redirect.test.ts` (nœud Renvoi, EVO-024), `entry-protection.test.ts` (EVO-032).
 
 ## Filtres (EVO-031)
 Noms nus d'un filtre vérifiés seulement si les champs des éléments sont connus (`itemFieldsKnown` : liste système, ou structure ;
 la base vient de `filterReferences(…).base`) ; sinon ignorés. Filtre de la source d'une entrée dynamique : `unknownReference` cite le nom nu (`ref: 'udd'`, EVO-031-013). `sys.…` dans un filtre est un chemin racine (`core/expressions`).
-Tests : `dynamic-source.test.ts`.
+Tests : `dynamic-source.test.ts` (EVO-031, sources à valeur unique EVO-032-001 à 004).

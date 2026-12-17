@@ -25,6 +25,11 @@ export interface ExprLocation {
   source?: string;
   /** Texte d'une variante : affiché seulement si cette condition est vraie. */
   guard?: string;
+  /**
+   * Expression d'une entrée de choix (hors sa condition d'affichage) : conditions d'affichage qui la masquent —
+   * celle de son groupe puis la sienne (EVO-032-012, EVO-032-013).
+   */
+  entryWhen?: string[];
   /** Langues renseignées (non vides) du texte multilingue d'où vient ce gabarit. */
   langs?: string[];
 }
@@ -102,18 +107,24 @@ export function mapQuestion<Q extends Question | StructureField>(q: Q, f: ExprMa
   return out as Q;
 }
 
-/** Entrée d'un choix : option, entrée dynamique (noms relatifs) ou groupe (libellé, condition, ses entrées). */
-function mapEntry(o: ChoiceEntry, f: ExprMapper, at: (p: string) => ExprLocation, path: string): ChoiceEntry {
+/**
+ * Entrée d'un choix : option, entrée dynamique (noms relatifs) ou groupe (libellé, condition, ses entrées).
+ * `guards` : conditions d'affichage des groupes englobants ; les expressions de l'entrée (hors sa condition) les reçoivent
+ * dans `entryWhen` avec la sienne (EVO-032).
+ */
+function mapEntry(o: ChoiceEntry, f: ExprMapper, at: (p: string) => ExprLocation, path: string, guards: string[] = []): ChoiceEntry {
   const when = o.when ? { when: f(o.when, 'expr', at(`${path}.when`)) } : {};
+  const entryWhen = o.when ? [...guards, o.when] : guards;
+  const atE = (p: string): ExprLocation => (entryWhen.length ? { ...at(p), entryWhen } : at(p));
   if (isChoiceGroup(o)) {
-    const options = o.options.map((x, j) => mapEntry(x, f, at, `${path}.options[${j}]`) as typeof x);
-    return { ...o, group: mapLabel(o.group, f, at(`${path}.group`)), ...when, options };
+    const options = o.options.map((x, j) => mapEntry(x, f, at, `${path}.options[${j}]`, entryWhen) as typeof x);
+    return { ...o, group: mapLabel(o.group, f, atE(`${path}.group`)), ...when, options };
   }
-  if (!isDynamicEntry(o)) return { ...o, label: mapLabel(o.label, f, at(`${path}.label`)), ...when };
-  const rel = (p: string): ExprLocation => ({ ...at(`${path}.${p}`), relative: true, source: o.from });
+  if (!isDynamicEntry(o)) return { ...o, label: mapLabel(o.label, f, atE(`${path}.label`)), ...when };
+  const rel = (p: string): ExprLocation => ({ ...atE(`${path}.${p}`), relative: true, source: o.from });
   return {
     ...o,
-    from: f(o.from, 'expr', at(`${path}.from`)),
+    from: f(o.from, 'expr', atE(`${path}.from`)),
     ...(o.label ? { label: f(o.label, 'expr', rel('label')) } : {}),
     ...(o.value ? { value: f(o.value, 'expr', rel('value')) } : {}),
     ...when,

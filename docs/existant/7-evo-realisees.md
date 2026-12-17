@@ -3,7 +3,7 @@
 Partie de l'inventaire : index, état au commit et conventions dans `docs/EXISTANT.md`.
 
 
-Les fiches EVO-001 à EVO-028 sont au statut « fait » ; EVO-029, EVO-030 et EVO-031 sont réalisées sur leurs branches. Une EVO peut apparaître dans plusieurs zones.
+Les fiches EVO-001 à EVO-028 sont au statut « fait » ; EVO-029, EVO-030, EVO-031 et EVO-032 sont réalisées sur leurs branches. Une EVO peut apparaître dans plusieurs zones.
 
 ### 1. Coque, commandes et transverse
 
@@ -76,6 +76,7 @@ Les fiches EVO-001 à EVO-028 sont au statut « fait » ; EVO-029, EVO-030 et EV
   pastille sur l'onglet / le lien « Bibliothèque » (`ui/shell/Tabs.tsx`), textes `app/i18n/messages-unused.ts`. « Utilisée dans »,
   `unusedFragment` et le bandeau « aucun appelant » inchangés.
 - **EVO-031 — Option dynamique filtrée, liste déroulante** : icône `SquareChevronDown` sur le nœud (`NodeView.tsx`, message `node.dropdown`) ; codes `dynamicSourceNotList` et nom de filtre inconnu dans les vérifications (`refs-check.ts`) ; format : `presentation` facultative, sans migration.
+- **EVO-032 — Contrôles moins stricts sur les options dynamiques** : `dynamicSourceNotList` restreint aux réponses booléen et adresse et aux variables système booléen (`isListSource`, `refs-check.ts:219`) ; `notGuaranteed` des entrées de choix protégé par leur condition d'affichage (`protection.ts`, `refs-check.ts:187`) ; aucun changement de format.
 - **EVO-024 — Nœud de renvoi** : `graphId` transmis à la forme et aux propriétés (`NodeView`, `PropertiesPanel`) ; collage (Renvoi écarté dans un fragment, `retargetButtons`), duplication de questionnaire, refus d'extraction ; vérifications `redirect-check.ts` (sept codes) ; parcours du nœud dans `core/references/visit.ts`.
 
 ### 3. Types de questions et de nœuds
@@ -100,6 +101,7 @@ Les fiches EVO-001 à EVO-028 sont au statut « fait » ; EVO-029, EVO-030 et EV
 ### 4. Parcours : prévisualisation, moteur, validation, état du système, expressions
 
 - **EVO-031** — Option dynamique filtrée : `rewriteSysInFilters` (`sys-filter-ref.ts`, appelée par `evaluateStrict`), `sourcePath` et `filterReferences.base` (`references.ts`), `dynamicSources` (`options.ts`), section « Options dynamiques » du Débogage, `dynamicSourceNotList`, noms de filtre contrôlés (`refs-check.ts`), autocomplétion de filtre (`completion.ts`).
+- **EVO-032** — Source à valeur unique : moteur inchangé (une valeur donne une option, vide / « Ne sais pas » / « Autre » aucune) ; `ExprLocation.entryWhen` ajouté par `mapEntry` (`references/visit.ts`) pour transmettre les conditions d'affichage de l'entrée et de son groupe aux vérifications.
 - **EVO-001** — Options dynamiques placées librement : déploiement à leur position dans `choiceOptions` (`options.ts:43-73`) ; garde de fin `guardEnd` / `firstInvalidStep` (`path-check.ts`, commit `88ab4ff`).
 - **EVO-003** — Groupes d'options : `groupId`, couple (groupe, valeur) dans `choiceOptions` et `validateAnswer`, `groupPath`, réécriture `.groupe` (`group-ref.ts`), affichage « Groupe — Option » dans la synthèse.
 - **EVO-005** — Libellés d'arêtes et de variables : `caption` des variables et des champs de liste (`VariableCard.tsx:21-26, 50-52, 109-110`), libellé affiché dans `SystemValuesEditor` (`ValueInput.tsx:103`) ; l'arête n'intervient pas dans `chooseEdge`.

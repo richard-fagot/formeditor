@@ -6,6 +6,7 @@ import {
 } from '../references';
 import { generated, guaranteedBefore, type Guarantees } from './guarantee';
 import { issue, type Issue } from './issue';
+import { normalizeCondition, protectedOnAllPaths, type Protection } from './protection';
 
 const refsOf = (f: FoundExpression, skipExists = false): RefPath[] =>
   f.kind === 'expr' ? extractReferences(f.text, { skipExists }) : templateReferences(f.text, { skipExists });
@@ -143,9 +144,8 @@ function checkGuaranteed(
   ws: Workspace, f: FoundExpression, scope: Scope, guaranteed: (k: string) => Guarantees, graphs: Map<string, Graph>,
 ): Issue[] {
   const guardRefs = new Set(f.loc.guard ? extractReferences(f.loc.guard).map((r) => r.join('.')) : []);
-  const roots = refsOf(f, true)
-    .filter((r) => !guardRefs.has(r.join('.')))
-    .flatMap((ref) => {
+  /** Questions-racines désignées par des références (hors `sys.`, alias et champ frère). */
+  const rootsOf = (refs: RefPath[]) => refs.flatMap((ref) => {
       // `cle.groupe`, `cle.nsp` : même règle que la question `cle`.
       const kind = resolvePath(scope, ref)?.kind;
       const r = kind === 'group' || kind === 'dontKnow' ? ref.slice(0, -1) : ref;
@@ -154,7 +154,13 @@ function checkGuaranteed(
       if (f.loc.structure && info.kind === 'field' && !r[0]!.includes('.') && info.path === r[0]) return []; // champ frère
       return [rootOf(r, info)];
     });
+  const roots = rootsOf(refsOf(f, true).filter((r) => !guardRefs.has(r.join('.'))));
   if (!roots.length) return [];
+  // EVO-032-011 : conditions d'affichage de l'entrée de choix (et de son groupe) qui protègent ses références.
+  const conds: Protection[] = (f.loc.entryWhen ?? []).flatMap((w) => {
+    if (checkSyntax(w)) return [];
+    return [{ text: normalizeCondition(w), cited: new Set(rootsOf(extractReferences(w))) }];
+  });
   const o = f.loc.owner;
   // Points de contrôle : (graphe, nœud ou arête) où l'expression est évaluée.
   const checkpoints: { gkey: string; owner: Owner; nodeId?: string; edgeId?: string }[] = [];
@@ -178,7 +184,8 @@ function checkGuaranteed(
     const ownKeys = cp.owner.kind === 'fragment' ? new Set(g.nodes.map((n) => questionOfNode(ws, n)?.key)) : undefined;
     for (const root of new Set(roots)) {
       if (ownKeys && !ownKeys.has(root)) continue; // clé de l'appelant vue depuis un fragment : non vérifiée
-      if (!known.has(root)) out.push(issue('notGuaranteed', cp.owner, { nodeId: cp.nodeId, edgeId: cp.edgeId, property: f.loc.property }, { ref: root }));
+      if (known.has(root) || protectedOnAllPaths(ws, g, at, root, conds)) continue;
+      out.push(issue('notGuaranteed', cp.owner, { nodeId: cp.nodeId, edgeId: cp.edgeId, property: f.loc.property }, { ref: root }));
     }
   }
   return out;
@@ -205,14 +212,15 @@ function itemFieldsKnown(scope: Scope, base: RefPath): boolean {
 }
 
 /**
- * Source d'une entrée dynamique (EVO-031-015) : fausse seulement si son type est connu et n'est pas une liste —
- * question (hors choix multiple et structure) ou variable système (hors liste) désignée directement, filtre éventuel retiré.
+ * Source d'une entrée dynamique (EVO-032-001 à 004, remplace EVO-031-015) : une valeur unique donne une option. Fausse
+ * seulement pour une source qui ne peut en donner aucune sensée — réponse booléen ou adresse, variable système booléen —
+ * désignée directement (filtre éventuel retiré) ; type inconnu : vraie.
  */
 function isListSource(scope: Scope, from: string): boolean {
   const path = sourcePath(from);
   const info = path ? resolvePath(scope, path) : undefined;
   if (!path || !info?.type) return true;
-  if (info.kind === 'answer') return info.type === 'multiple' || info.type === 'structure';
-  if (info.kind === 'system' && path.length === 2 && path[0] === 'sys') return info.type === 'list';
+  if (info.kind === 'answer') return info.type !== 'boolean' && info.type !== 'address';
+  if (info.kind === 'system' && path.length === 2 && path[0] === 'sys') return info.type !== 'boolean';
   return true;
 }

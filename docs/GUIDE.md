@@ -1,5 +1,5 @@
 # Guide utilisateur — Éditeur de questionnaires
-Mis à jour le 2026-12-17 — jusqu'à EVO-031
+Mis à jour le 2026-12-17 — jusqu'à EVO-032
 
 ## Mode d'emploi du guide
 
@@ -484,6 +484,10 @@ Concerne le choix unique et le choix multiple. Le booléen n'a pas d'options (§
   `$sys.sinistres` (liste de l'état du système) ou `$couleur_preferee` (réponse précédente). Ses options s'insèrent à cette
   position. Pour une liste d'objets, déplier l'entrée (marquée « (dynamique) ») et remplir « Libellé affiché (expression
   sur chaque élément) » (ex. `date & ' — ' & nature`) et « Valeur retenue (expression sur chaque élément) ».
+  Une valeur unique donne une seule option, affichée telle quelle : `$sys.ud` (variable texte, nombre, date ou
+  énumération) propose « UDSP 31 », `$nom_amicale` (réponse texte, nombre, date, choix unique, mail, téléphone ou
+  civilité) propose le nom saisi plus tôt. Pour un choix unique, c'est la **valeur** de l'option choisie qui s'affiche
+  (`amicale`), non son libellé (« Une amicale »). Réponse vide, non renseignée, « Ne sais pas » ou « Autre » : aucune option.
 - **Filtrer une option dynamique** — Faire suivre la référence d'un filtre entre crochets : `$sys.amicales[ud = sys.ud]`
   ne propose que les amicales de l'UD de l'utilisateur, dans l'ordre de la liste. Dans le filtre, un nom nu est un champ de
   l'élément (`ud`), `sys.…` une variable de l'état du système, `$$.cle` une réponse. Aucun élément retenu : l'entrée ne
@@ -502,6 +506,11 @@ Concerne le choix unique et le choix multiple. Le booléen n'a pas d'options (§
 - **Supprimer une option** — Croix sur la ligne de l'entrée (« Supprimer l'entrée »), ou effacer sa ligne dans le champ.
 - **Afficher une option sous condition** — Déplier l'entrée, « Condition d'affichage » (ex. `sys.profil = 'pro'`). Une entrée
   dynamique dont la condition est fausse n'affiche rien. Une valeur déjà proposée plus haut n'est pas répétée.
+  La condition protège les réponses que l'entrée cite (liste, filtre, libellés ; et celles d'un groupe pour ses entrées) :
+  si l'entrée `$nom_amicale` a la condition `responsable = 'amicale'`, texte identique (espaces près) à celui de l'arête
+  qui mène à la question `nom_amicale`, alors un chemin qui a quitté `responsable` par une autre arête évaluée après
+  elle (ou par le « sinon ») masque l'entrée, et « « nom_amicale » n’est pas posée sur tous les chemins menant ici »
+  n'est pas signalé. Une condition écrite autrement (`responsable != 'udsp'`) ne protège pas.
 - **Ajouter « Autre (préciser) »** — `A` (logigramme ; palette « Activer « Autre (préciser) » », bascule) ou case « Option
   « Autre (préciser) » ». Affichée en dernier ; ouvre un champ texte dans le wizard. Aussi pour le booléen. `[cmd: node.toggleOther]`
   En liste déroulante (§6) : la liste propose les options dans l'ordre de saisie, chaque groupe visible en intertitre non
@@ -858,10 +867,11 @@ ou palette « Problèmes ») ; un clic sur un problème sélectionne le nœud ou
 - **Référence inconnue « udd »** (filtre d'une option dynamique) — Le nom du filtre (`udd`) n'est pas un champ
   des éléments de la liste (champs déclarés dans « État du système », ou champs de la structure) → corriger le nom. Pour une
   liste sans champs déclarés, les noms du filtre ne sont pas vérifiés.
-- **La source de l’option dynamique n’est pas une liste : …** — Avertissement : la référence après `$` désigne une question
-  ou une variable dont le type n'est pas une liste (texte, nombre, choix unique…) → viser une liste (variable de type liste,
-  choix multiple, structure). Une question posée après, citée par `$$.cle` dans le filtre, est signalée « … n’est pas posée
-  sur tous les chemins menant ici » comme dans toute expression.
+- **La source de l’option dynamique n’est pas une liste : …** — Avertissement : la référence après `$` désigne une réponse
+  booléen ou adresse, ou une variable booléen, qui ne peut donner aucune option sensée → viser une liste (variable de type
+  liste, choix multiple, structure) ou une valeur unique (texte, nombre, date, choix unique, énumération… : une option, §7).
+  Une question posée après, citée par `$$.cle` dans le filtre, est signalée « … n’est pas posée sur tous les chemins menant
+  ici » comme dans toute expression.
 - **Champ masqué « … » : il ne sera jamais renseigné** — Une expression lit un champ masqué d'une structure de bibliothèque
   (§10) → recocher « affiché » sur la référence, ou retirer le champ de l'expression.
 - **Clé en double « … »** — Deux questions (ou variables) avec la même clé → renommer l'une (« Clé » ou « Nom »).
@@ -885,6 +895,11 @@ ou palette « Problèmes ») ; un clic sur un problème sélectionne le nœud ou
 - **Plusieurs sorties sans « sinon »** — Le parcours peut se bloquer → vider la condition d'une des arêtes ou en ajouter une sans condition.
 - **Plusieurs arêtes sans condition : seule la première sert** — Donner une condition aux autres ou les supprimer.
 - **« … » n’est pas posée sur tous les chemins menant ici** — Garder la référence derrière `$exists(cle)` ou revoir le graphe.
+  Dans une option, une option dynamique ou un groupe d'options, pas de signalement quand chaque chemin sans la question
+  masque l'entrée : sa « Condition d'affichage » (ou celle de son groupe) est le texte exact d'une arête que ce chemin
+  n'a pas suivie alors qu'elle était évaluée avant celle qu'il a suivie (ou qu'il a suivi le « sinon »), sans reposer
+  ensuite la réponse testée (§7, « Afficher une option sous condition »). La condition d'affichage elle-même, l'intitulé,
+  l'aide et les arêtes restent contrôlés.
   Pour une question de bibliothèque, signalé dans chaque questionnaire et chaque fragment qui l'utilise, sur sa référence.
 - **Traduction manquante (…) : …** — Saisir le texte dans la langue indiquée (§13). Vaut aussi pour le libellé d'un groupe d'options.
 - **Groupe d’options en double « … »** — Deux groupes d'une question ont le même code (ou, sans code, le même libellé) →

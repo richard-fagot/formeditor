@@ -116,6 +116,9 @@ Fiches lues : EVO-002, EVO-004, EVO-015 (commandes et coque), EVO-022, EVO-023, 
   - Ordre de la liste : « Autre (préciser) » puis « Ne sais pas » (`choice-select.tsx:38-39`), conforme à EVO-031-023 mais inverse de la mini spec d'origine (arbitrage de l'utilisateur) ; aucun texte d'invite « Choisir… » : entrée vide sans libellé (`choice-select.tsx:33`).
   - Le trait avant « Autre » est une entrée `disabled` de tirets, comptée comme option par les lecteurs d'écran (`choice-select.tsx:37`).
   - Débogage : le nombre d'éléments ignore la condition `when` de l'entrée (`options.ts:79-84`), alors que la ligne est affichée pour toute entrée de la page.
+- **EVO-032** : exigences 001 à 022 couvertes par le code ; écarts relevés :
+  - EVO-032-003 : `isListSource` ne vérifie que la réponse (ou la variable `sys.x`) désignée directement ; un champ booléen ou adresse d'une structure, ou une expression calculée, ne déclenche pas l'avertissement (`refs-check.ts:219-226`, déjà consigné dans DECISIONS.md).
+  - EVO-032-017 : le test « arêtes internes d'un fragment » a une première assertion vraie quel que soit le code (conditions différentes) ; le code est juste (`protectedOnAllPaths` ne parcourt que le graphe de la question, `protection.ts:55-80`).
 - Croisement avec ECARTS.md : les autres lignes qui touchent la zone sont des écarts de test (EVO-014 messages de format des plugins, EVO-016 unitaire seulement, EVO-019 rendu sans outline), sans écart de comportement visible dans le code.
 
 ### 5. Format JSON (schémas, sérialisation ↔ `docs/FORMAT.md` et fiches)
