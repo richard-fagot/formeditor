@@ -97,15 +97,15 @@ test('EVO-022 : valider un formulaire qui utilise un élément provisoire — al
   await closeNotice(page);
   await expect(page.getByTestId('diagram-validated')).toBeVisible();
 
-  // Export des fichiers unitaires : `<clé> - <version> - <final|provisoire>.json`, version et statut dans le fichier.
+  // Export des fichiers unitaires : `<clé> - <version>.json` (EVO-033), version et statut dans le fichier.
   const downloads: Download[] = [];
   page.on('download', (d) => downloads.push(d));
   await menu(page, 'Fichier', 'Exporter les fichiers unitaires');
   await expect.poll(() => downloads.length, { timeout: 10_000 }).toBeGreaterThanOrEqual(5);
   const names = downloads.map((d) => d.suggestedFilename());
-  expect(names).toContain('declaration_sinistre - 1.0.5 - provisoire.json');
-  expect(names).toContain('demande_remboursement - 1.0.4 - final.json');
-  const refund = downloads.find((d) => d.suggestedFilename() === 'demande_remboursement - 1.0.4 - final.json')!;
+  expect(names).toContain('declaration_sinistre - 1.0.5.json');
+  expect(names).toContain('demande_remboursement - 1.0.4.json');
+  const refund = downloads.find((d) => d.suggestedFilename() === 'demande_remboursement - 1.0.4.json')!;
   const json = JSON.parse(readFileSync(await refund.path(), 'utf8'));
   expect([json.version, json.status]).toEqual(['1.0.4', 'validated']);
   expect(json.libraryVersions.lq_identite).toEqual({ version: '2.1.0', status: 'draft' });

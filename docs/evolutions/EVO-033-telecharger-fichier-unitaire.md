@@ -66,6 +66,33 @@ Seules les exigences font foi.
 
 Aucune.
 
+## Analyse
+
+- Nom : `questionnaireFileName` (`src/format/files.ts`) ne prend plus le statut ; l'inventaire (`inventoryFileName`) et
+  l'image (`imageFileName`, sans paramètre de date) en dérivent, la mise en page aussi (`.json` → `.layout.json`).
+  Le remplacement des caractères interdits est inchangé (EVO-033-011).
+- Commande `questionnaire.downloadFile` (`project-commands.ts`) : fichier du questionnaire actif pris dans `exportFiles`,
+  donc contenu identique (EVO-033-001) ; `enabled` seulement sur un onglet de questionnaire (EVO-033-004) ; pas de
+  `markExported` (EVO-033-003). Bouton « Fichier JSON » de la vue Logigramme, après « Inventaire RGPD » (qui reste
+  à côté de « Image », EVO-029-040).
+- Import : l'import ne dépend pas du nom des fichiers unitaires (`projet.json` donne l'id, les fichiers sont reconnus par
+  leur `kind`) ; l'ancienne convention s'importe sans changement (EVO-033-010).
+- Format inchangé ; exemple et kit développeurs renommés.
+
+| ID | Test(s) |
+| --- | --- |
+| EVO-033-001 | `src/app/commands/download-file.test.ts` (« EVO-033-001 — un seul fichier… », « EVO-033-001, EVO-033-005 — questionnaire validé ») ; `tests/smoke/evo-033.spec.ts` (« EVO-033-001 / EVO-033-002 / EVO-033-003 — bouton « Fichier JSON » ») |
+| EVO-033-002 | `download-file.test.ts` (« EVO-033-002 — commande proposée dans la palette ») ; `evo-033.spec.ts` (bouton ; « EVO-033-002 / EVO-033-004 — palette ») |
+| EVO-033-003 | `download-file.test.ts` (« EVO-033-003 — l’indicateur d’export ne change pas ») ; `evo-033.spec.ts` (bouton, pastille inchangée) |
+| EVO-033-004 | `download-file.test.ts` (« EVO-033-004 — indisponible… ») ; `evo-033.spec.ts` (« EVO-033-002 / EVO-033-004 — palette ») |
+| EVO-033-005 | `src/format/versioning.test.ts` (« EVO-033-005, EVO-033-011 : nom de fichier… », « EVO-033-005, EVO-033-006 : fichier unitaire et mise en page… ») ; `download-file.test.ts` ; `evo-033.spec.ts` (« EVO-033-005 / EVO-033-006 / EVO-033-009 ») |
+| EVO-033-006 | `versioning.test.ts` (« EVO-033-005, EVO-033-006 ») ; `evo-033.spec.ts` (« EVO-033-005 / EVO-033-006 / EVO-033-009 ») |
+| EVO-033-007 | `src/app/commands/inventory-file.test.ts` (« EVO-029-007, EVO-033-007 », « EVO-033-007 — validé en 1.0.4 », « EVO-029-009, EVO-033-007 ») |
+| EVO-033-008 | `src/app/commands/image-file.test.ts` (« EVO-033-008 : … ») ; `tests/smoke/evo-023.spec.ts` (« EVO-023, EVO-033-008, EVO-033-009, EVO-033-011 ») |
+| EVO-033-009 | `evo-033.spec.ts` (« EVO-033-005 / EVO-033-006 / EVO-033-009 » : aucun nom avec `final`, `provisoire` ni date) ; `evo-023.spec.ts` (image) ; `versioning.test.ts` (« EVO-033-005, EVO-033-006 ») |
+| EVO-033-010 | `versioning.test.ts` (« EVO-033-010 : des fichiers unitaires nommés selon l'ancienne convention s'importent comme avant ») |
+| EVO-033-011 | `versioning.test.ts` (« EVO-033-005, EVO-033-011 ») ; `image-file.test.ts` (« EVO-033-011 : … ») ; `inventory-file.test.ts` (« EVO-029-010, EVO-033-011 ») ; `evo-023.spec.ts` |
+
 ## Exigences abrogées
 
 | ID | Remplacée par | Version |

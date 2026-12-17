@@ -348,13 +348,15 @@ Un format propre est retenu par défaut. Aucun standard existant (SurveyJS, Form
 | --- | --- | --- |
 | `projet.json` | Métadonnées, langues, dictionnaire de l'état du système, scénarios, liste des questionnaires. | Outil et dev |
 | `bibliotheque.json` | Questions, fragments, jeux de libellés réutilisables. | Outil et dev |
-| `<clé> - <version> - <final\|provisoire>.json` | Nœuds, arêtes, questions locales, références à la bibliothèque ; version, statut, versions des éléments de bibliothèque utilisés (EVO-022). | Outil et dev |
+| `<clé> - <version>.json` | Nœuds, arêtes, questions locales, références à la bibliothèque ; version, statut, versions des éléments de bibliothèque utilisés (EVO-022). | Outil et dev |
 | `<nom du fichier du questionnaire>.layout.json`, `fragment_<clé>.layout.json`, `question_<clé>.layout.json` | Positions, tailles, état de repli, commentaires de révision (EVO-011 ; une question de bibliothèque n'a de fichier que si elle est commentée). Séparé pour ne pas polluer la spec. | Outil seulement |
 | `<projet>.bundle.json` | Tous les fichiers ci-dessus dans un seul fichier, pour sauvegarde et partage. | Outil |
 
-L'import accepte un bundle ou des fichiers unitaires (quel que soit leur nom). L'export propose les deux.
+L'import accepte un bundle ou des fichiers unitaires (quel que soit leur nom, y compris l'ancienne convention avec `final` ou `provisoire`, EVO-033). L'export propose les deux.
 
-**Nom des fichiers de questionnaire** (EVO-022) : `<clé> - <version> - <final|provisoire>.json` (`final` = validé), par exemple `blessure - 1.0.5 - provisoire.json`, `dc - 1.0.4 - final.json` ; version vide : segment omis (`blessure - provisoire.json`) ; caractères interdits dans un nom de fichier présents dans la version remplacés par `_`. `projet.json` exporté désigne ces noms. Les éléments de bibliothèque ne sont pas exportés en fichiers distincts : ils sont dans `bibliotheque.json`, avec leur version et leur statut.
+**Télécharger le fichier unitaire** (EVO-033) : commande « Télécharger le fichier unitaire » (palette, bouton « Fichier JSON » de la barre de la vue Logigramme d'un questionnaire ; aucun raccourci par défaut), disponible seulement quand l'onglet actif est un questionnaire. Elle télécharge le seul fichier unitaire du questionnaire actif, de contenu identique à celui que produit « Exporter les fichiers unitaires » (ni mise en page, ni bibliothèque) ; l'indicateur « Modifications non exportées » / « Tout est exporté » ne change pas.
+
+**Nom des fichiers de questionnaire** (EVO-022, EVO-033) : `<clé> - <version>.json`, validé ou non, par exemple `blessure - 1.0.5.json`, `dc - 1.0.4.json` ; version vide : segment omis (`blessure.json`) ; mise en page : même nom, `.json` remplacé par `.layout.json` ; aucun nom de fichier téléchargé par l'éditeur ne contient le statut (`final`, `provisoire`) ni la date de génération, sauf s'ils figurent dans la clé, le titre ou la version saisis ; caractères interdits dans un nom de fichier présents dans la version remplacés par `_`. `projet.json` exporté désigne ces noms. Les éléments de bibliothèque ne sont pas exportés en fichiers distincts : ils sont dans `bibliotheque.json`, avec leur version et leur statut.
 
 ### 6.2 Propriétés du format
 
@@ -391,7 +393,7 @@ Le logigramme d'un questionnaire s'exporte en **image PNG**, pour l'insérer dan
 - **Dialogue d'options** : périmètre (logigramme entier, ou sélection seule si des nœuds sont sélectionnés : nœuds sélectionnés et arêtes entre eux), titre du questionnaire en en-tête (coché par défaut). Les derniers choix sont retenus dans le navigateur ; `Entrée` lance l'export.
 - **Contenu** : tout le logigramme quels que soient le zoom et la portion visible, tel qu'affiché (aperçus, conditions abrégées, fragments repliés ou dépliés, badges), **sans** mini-carte, contrôles, fond quadrillé, poignées ni surbrillance de sélection.
 - **Rendu** : fond blanc, thème clair, marge autour du contenu, résolution au moins 2× la taille à 100 %.
-- **Fichier** téléchargé (EVO-023) : `<projet> - <questionnaire> - <version> - <final|provisoire> - AAAAMMJJ.png` ; version vide → segment version omis ; `final` / `provisoire` : mêmes mots, non traduits, que le nom du fichier JSON (§3.10, EVO-022) ; les caractères interdits dans un nom de fichier, y compris dans la version, sont remplacés par `_`.
+- **Fichier** téléchargé (EVO-023, EVO-033) : `<projet> - <questionnaire> - <version>.png`, sans statut ni date ; version vide → segment version omis (`<projet> - <questionnaire>.png`) ; les caractères interdits dans un nom de fichier, y compris dans la version, sont remplacés par `_`.
 - **Titre dessiné** (option cochée, EVO-023) : titre du questionnaire, puis la version (si elle n'est pas vide) et le statut dans la langue de l'interface (« Validé » / « Provisoire », comme dans le panneau de propriétés), séparés par « — ». Option décochée : aucun titre.
 - **Pas de SVG** : un SVG produit par capture du HTML n'est qu'un `foreignObject`, que les outils bureautiques n'affichent pas.
 
@@ -400,7 +402,7 @@ Le logigramme d'un questionnaire s'exporte en **image PNG**, pour l'insérer dan
 Pour un questionnaire, l'éditeur exporte un fichier **xlsx** qui liste chaque donnée capturée ; il sert d'amorce au registre des traitements, à la mention d'information et à l'AIPD. L'éditeur ne qualifie rien : les colonnes RGPD sont laissées vides, à compléter par le métier ou le DPO.
 
 - **Commande** « Exporter l'inventaire RGPD » (palette, bouton « Inventaire RGPD » de la barre de la vue Logigramme, à côté de « Image ») ; aucun raccourci par défaut, un raccourci personnalisé est possible (Paramètres). Disponible quand un onglet de questionnaire est actif, validé ou provisoire ; indisponible sur un fragment, la Bibliothèque, l'État du système, les Paramètres et les Commentaires. Seule cette commande produit un inventaire ; elle ne modifie ni le projet, ni l'historique d'annulation, ni l'indicateur « Modifications non exportées ».
-- **Fichier** : nom du JSON exporté du questionnaire (§3.10, EVO-022), « .json » remplacé par « - inventaire.xlsx » (`declaration_sinistre - 1.0.5 - provisoire - inventaire.xlsx` ; version vide → segment omis ; caractères interdits → `_`).
+- **Fichier** : nom du JSON exporté du questionnaire (§3.10, EVO-022), « .json » remplacé par « - inventaire.xlsx » (`declaration_sinistre - 1.0.5 - inventaire.xlsx`, sans statut, EVO-033 ; version vide → segment omis ; caractères interdits → `_`).
 - **Onglet « Données »**, une ligne par donnée, dans l'ordre de parcours du logigramme : profondeur d'abord depuis le départ, arêtes sortantes dans leur ordre, chaque nœud une seule fois ; puis les questions non atteignables, dans l'ordre du graphe, sans signalement. Un appel de fragment est remplacé à sa place par les lignes du fragment (même règle depuis son entrée).
   - Question locale ou de bibliothèque : chemin = sa clé ; question d'un fragment : `alias.cle`, alias successifs pour un fragment imbriqué (`a.b.cle`).
   - Structure : une ligne par champ (`cle.champ`), aucune pour la structure elle-même ; champs masqués d'une référence de bibliothèque exclus.

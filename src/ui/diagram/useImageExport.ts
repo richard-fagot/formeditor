@@ -116,7 +116,7 @@ export function useImageExport(graph: GraphRef, container: RefObject<HTMLDivElem
       const canvas = st.imageOptions.title ? withTitle(capture, heading, ratio) : capture;
       const blob = await new Promise<Blob | null>((r) => canvas.toBlob(r, 'image/png'));
       if (!blob) throw new Error('canvas.toBlob');
-      download(imageFileName(st.ws.project.name, title, q, new Date()), blob);
+      download(imageFileName(st.ws.project.name, title, q), blob);
       if (ratio < RATIO) inform('image.reduced', { key: 'image.reducedHint', params: { ratio } });
     } catch (e) {
       fail('image.failed', e);

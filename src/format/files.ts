@@ -1,4 +1,4 @@
-import { versionSnapshot, type ItemStatus, type Layout, type Library, type Project, type Questionnaire, type Workspace } from '../core/model';
+import { versionSnapshot, type Layout, type Library, type Project, type Questionnaire, type Workspace } from '../core/model';
 import { migrate } from './migrate';
 import { serialize } from './serialize';
 import { documentKind, validateDocument } from './validate';
@@ -19,12 +19,12 @@ const layoutFileFor = (file: string) => file.replace(/\.json$/, '') + '.layout.j
 const FORBIDDEN = /[\\/:*?"<>|\u0000-\u001f\u007f]/g;
 
 /**
- * Nom du fichier d'un questionnaire (EVO-022) : `<clé> - <version> - <final|provisoire>.json` ; version vide → segment
- * omis ; caractères interdits de la version → `_`.
+ * Nom du fichier d'un questionnaire (EVO-022, EVO-033) : `<clé> - <version>.json`, sans statut ; version vide → `<clé>.json` ;
+ * caractères interdits de la version → `_`.
  */
-export function questionnaireFileName(q: { key: string; version?: string; status?: ItemStatus }): string {
+export function questionnaireFileName(q: { key: string; version?: string }): string {
   const version = (q.version ?? '').replace(FORBIDDEN, '_').trim();
-  return [q.key, version, q.status === 'validated' ? 'final' : 'provisoire'].filter(Boolean).join(' - ') + '.json';
+  return [q.key, version].filter(Boolean).join(' - ') + '.json';
 }
 
 /** Recopie `obj` en plaçant d'abord les propriétés `head` présentes (dans cet ordre), puis les autres dans leur ordre. */

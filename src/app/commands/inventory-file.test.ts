@@ -37,17 +37,18 @@ function withQuestion(question: Partial<Question>): Workspace {
 }
 
 describe('nom du fichier (EVO-029)', () => {
-  it('EVO-029-007 — nom du JSON exporté, « .json » remplacé par « - inventaire.xlsx »', () => {
-    expect(inventoryFileName({ key: 'declaration_sinistre', version: '1.0.5' })).toBe('declaration_sinistre - 1.0.5 - provisoire - inventaire.xlsx');
+  it('EVO-029-007, EVO-033-007 — nom du JSON exporté, « .json » remplacé par « - inventaire.xlsx »', () => {
+    expect(inventoryFileName({ key: 'declaration_sinistre', version: '1.0.5' })).toBe('declaration_sinistre - 1.0.5 - inventaire.xlsx');
   });
-  it('EVO-029-008 — validé en 1.0.4 → `<clé> - 1.0.4 - final - inventaire.xlsx`', () => {
-    expect(inventoryFileName({ key: 'dc', version: '1.0.4', status: 'validated' })).toBe('dc - 1.0.4 - final - inventaire.xlsx');
+  it('EVO-033-007 — validé en 1.0.4 → `<clé> - 1.0.4 - inventaire.xlsx`, sans statut', () => {
+    const validated = { key: 'dc', version: '1.0.4', status: 'validated' as const };
+    expect(inventoryFileName(validated)).toBe('dc - 1.0.4 - inventaire.xlsx');
   });
-  it('EVO-029-009 — version vide : segment omis', () => {
-    expect(inventoryFileName({ key: 'dc', version: '' })).toBe('dc - provisoire - inventaire.xlsx');
+  it('EVO-029-009, EVO-033-007 — version vide : segment omis', () => {
+    expect(inventoryFileName({ key: 'dc', version: '' })).toBe('dc - inventaire.xlsx');
   });
-  it('EVO-029-010 — caractère interdit remplacé par `_`, comme pour le JSON', () => {
-    expect(inventoryFileName({ key: 'dc', version: '1/2' })).toBe('dc - 1_2 - provisoire - inventaire.xlsx');
+  it('EVO-029-010, EVO-033-011 — caractère interdit remplacé par `_`, comme pour le JSON', () => {
+    expect(inventoryFileName({ key: 'dc', version: '1/2' })).toBe('dc - 1_2 - inventaire.xlsx');
   });
 });
 
@@ -183,7 +184,7 @@ describe('commande « Exporter l’inventaire RGPD » (EVO-029)', () => {
     const before = { ws: st().ws, history: st().history, dirty: st().dirty };
     runCommand('questionnaire.exportInventory');
     await flush();
-    expect(written.downloads).toEqual(['declaration_sinistre - 1.0.5 - provisoire - inventaire.xlsx']);
+    expect(written.downloads).toEqual(['declaration_sinistre - 1.0.5 - inventaire.xlsx']);
     expect({ ws: st().ws, history: st().history, dirty: st().dirty }).toEqual(before);
     expect(st().ws).toBe(before.ws);
   });

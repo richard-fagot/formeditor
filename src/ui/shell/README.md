@@ -18,7 +18,7 @@ Cadre de l'application. Dépend de `app/*`, `ui/*`, `ui-kit`.
   d'un questionnaire validé (EVO-015). Défilement (`useTabScroll`) : molette, flèches `tabs-left` / `tabs-right` (place réservée,
   invisibles quand rien n'est caché de leur côté), onglet actif (ou cliqué) amené entièrement dans la vue (`data-testid="tab-strip"`).
 - `QuestionnaireView` : sous-onglets Logigramme / Prévisualisation ; boutons mise en page automatique (`view.layout`), image du logigramme
-  (`view.exportImage`, grisé sur un questionnaire vide ou pendant l'export : « Export en cours… »), « Inventaire RGPD » juste après (`questionnaire.exportInventory`, EVO-029, toujours actif), vue
+  (`view.exportImage`, grisé sur un questionnaire vide ou pendant l'export : « Export en cours… »), « Inventaire RGPD » juste après (`questionnaire.exportInventory`, EVO-029, toujours actif), puis « Fichier JSON » (`questionnaire.downloadFile`, EVO-033), vue
   côte à côte (`view.compare`) et « Commentaires » (`comment.toggleAll`, grisé sans commentaire, EVO-011), « Valider le formulaire » (`validate`) ou « Dévalider » (`unvalidate`) selon l'état (EVO-015),
   marqueur « Validé » en haut à gauche du logigramme (`diagram-validated`), dessous l'alerte de dépendance `VersionAlert` (`version-alert`, EVO-022 : `versionAlerts`) ; panneau latéral de la bibliothèque (`ui/library`, affiché / masqué par `view.libraryPanel`,
   masqué pendant la vue côte à côte), graphe + panneau Problèmes (`ui/diagram` ; problèmes : `useIssues` d'`app/issues`), propriétés à droite.
