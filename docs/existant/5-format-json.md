@@ -61,10 +61,12 @@ JSON Schema 2020-12, validé par Ajv (`validate.ts:16`, `allErrors: true, strict
 
 **Options de choix**
 
+EVO-031 : `presentation` (choix unique) est facultative ; `formatVersion` reste 15, aucune migration (`migrate.ts` inchangé).
+
 | Définition | Propriétés (obligatoires en gras) | Notes |
 | --- | --- | --- |
 | `option` (l.90) | **`value`** string (`not const "other"`), **`label`** label, `when` expression | fermé |
-| `dynamicEntry` (l.113) | **`from`**, `label`, `value`, `when` (expressions) | fermé |
+| `dynamicEntry` (l.113) | **`from`** (expression : liste source, éventuellement filtrée `sys.amicales[ud = sys.ud]`, conservée telle que saisie ; EVO-031), `label`, `value`, `when` (expressions) | fermé |
 | `choiceGroup` (l.148) | **`group`** label, `code` string `minLength 1`, `when`, **`options`** [choiceItem] | pas de groupe imbriqué |
 | `choiceItem` / `choiceEntry` | oneOf option \| dynamicEntry (\| choiceGroup pour `choiceEntry`) | |
 | `otherOption` (l.190) | `label` label, `detailRequired` boolean | fermé |
@@ -94,7 +96,7 @@ Spécifique selon le contexte : `question` (bibliothèque) ajoute `version`, `st
 | `text` | `multiline` bool, `minLength`/`maxLength` int ≥ 0, `pattern` string, `suggestions` expression | — |
 | `date` | `min`, `max` : dateBound | — |
 | `number` | `numberKind` enum `real\|natural\|integer`, `min`/`max` numberBound, `decimals` int ≥ 0, `unit` localizedText | — |
-| `single` | `options` [choiceEntry], `other` | `options` |
+| `single` | `options` [choiceEntry], `other`, `presentation` enum `"dropdown"` (EVO-031, `common.schema.json:736-741` ; absente = boutons radio) | `options` |
 | `multiple` | `options`, `other`, `minSelected`/`maxSelected` int ≥ 0 | `options` |
 | `boolean` | `labelSet` string (id), `other` | — |
 | `structure` | `fields` [structureField], `repeat` `{ min int ≥ 0, max int ≥ 1, addLabel localizedText }` fermé | `fields` |

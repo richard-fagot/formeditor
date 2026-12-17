@@ -1,7 +1,7 @@
 ---
 id: EVO-031
 titre: Option dynamique filtrée et liste déroulante
-statut: à faire
+statut: en cours
 version: 1.0
 qualificatif: final
 derniere_exigence: EVO-031-042
@@ -139,3 +139,82 @@ Non normatif. Fiche littérale : [EVO-031 — Option dynamique filtrée et liste
 | Version | Date | Ajoutées | Abrogées | Motif |
 | --- | --- | --- | --- | --- |
 | 1.0 | 2026-12-17 | EVO-031-001 à EVO-031-042 (EVO-031-019 retirée en relecture, numéro non réutilisé) | — | Création |
+
+## Analyse
+
+Conclusion : réalisable, rien à arbitrer. Décisions notées dans `docs/DECISIONS.md` (2026-12-17).
+
+**EVO-031-006 — `sys.` dans un filtre.** JSONata évalue un filtre avec l'élément pour contexte : `sys.ud` y lisait le champ
+`sys` de l'élément. Réécriture retenue, avant évaluation (`core/expressions/sys-filter-ref.ts`) : dans l'expression d'un filtre
+(étape filtrée `a.b[…]` ou prédicat `(a)[…]`), tout chemin qui commence par le nom `sys` reçoit le préfixe `$$.` (racine du
+contexte, qui porte `sys`) ; hors filtre, rien ne change, et un `$$.sys.…` déjà écrit est laissé tel quel. Les autres
+expressions sont préservées (la réécriture ne s'applique qu'en présence de `[` et de `sys`, sur l'AST, comme `.groupe` /
+`.nsp` / `.pays`). Côté références (`references.ts`), un chemin `sys.…` dans un filtre est racine (`['sys','ud']`), comme
+`$$.cle`, au lieu de prolonger le chemin filtré : les vérifications, l'autocomplétion et le renommage le traitent comme
+toute variable système.
+
+**EVO-031-013, EVO-031-014 — champs connus.** Diagnostic existant réutilisé : un nom nu de filtre prolonge le chemin filtré
+(`sys.amicales.udd`), inconnu de la portée → pour le filtre de la source d'une entrée dynamique, le message cite le nom nu :
+« Référence inconnue « udd » » (les autres expressions gardent le chemin). Les champs connus viennent de la portée (`core/references`) : champs déclarés (« Schéma des
+objets de la liste ») de la variable système liste, ou champs de la structure source. `filterReferences` rend en plus la
+base filtrée ; quand elle désigne autre chose qu'une liste système ou une structure (texte, choix…), les noms du filtre ne
+sont pas vérifiés ; une liste système sans schéma accepte déjà tout nom (`resolvePath`). EVO-031-015 : la source est le
+chemin de l'expression, filtre retiré (`sourcePath`) ; « pas une liste » quand il désigne une question hors choix multiple
+et structure, ou une variable `sys.x` hors type liste ; type inconnu ou expression composée : aucun avertissement.
+
+**EVO-031-024, EVO-031-025, EVO-031-029 — liste native.** `<select>` natif : groupes en `<optgroup label>` (intertitre non
+sélectionnable, rendu natif dans Chromium et Firefox), trait avant « Autre (préciser) » par une entrée désactivée
+« ────────── » plutôt qu'un `<hr>` (rendu dans un `<select>` récent sous Chromium, pas garanti ailleurs) : même rendu
+partout, non sélectionnable. Vérifié sous Chromium (test de fumée) ; Firefox n'est pas installable dans ce conteneur
+(réseau bloqué) : rendu Firefox non vérifié ici, mais seuls des éléments HTML standard sont employés. Clavier : celui du
+navigateur (flèches vérifiées sous Chromium).
+
+**Autres choix.** Ordre « Autre (préciser) » puis « Ne sais pas » (ordre existant, EVO-031-023). Entrée vide sans texte
+d'invite ; la choisir vide la réponse. `presentation: "dropdown"` facultative sur `params_single` (refusée sur `multiple`),
+sans changement de `formatVersion` ni migration (EVO-031-039). Changement de type : `create` des plugins ne reprend pas
+`presentation` (EVO-031-032, 033). Débogage : nombre d'éléments non nuls de la source évaluée, filtre appliqué, condition de
+l'entrée non appliquée ; champs de structure évalués dans le contexte de la page.
+
+| ID | Test(s) |
+| --- | --- |
+| EVO-031-001 | `src/core/runtime/filtered-options.test.ts` (EVO-031-001) ; `tests/smoke/evo-031.spec.ts` (liste des amicales) |
+| EVO-031-002 | `filtered-options.test.ts` (EVO-031-002) ; `evo-031.spec.ts` (liste des amicales, UDSP 99) |
+| EVO-031-003 | `filtered-options.test.ts` (EVO-031-003) |
+| EVO-031-004 | `filtered-options.test.ts` (EVO-031-004) |
+| EVO-031-005 | `src/core/expressions/sys-filter.test.ts` (EVO-031-005) |
+| EVO-031-006 | `sys-filter.test.ts` (EVO-031-006) |
+| EVO-031-007 | `sys-filter.test.ts` (EVO-031-007) ; `filtered-options.test.ts` (EVO-031-007) |
+| EVO-031-008 | `filtered-options.test.ts` (EVO-031-008) ; `evo-031.spec.ts` (liste des amicales, `sys.ud` modifiée) |
+| EVO-031-009 | `evo-031.spec.ts` (source filtrée éditée) |
+| EVO-031-010 | `evo-031.spec.ts` (source filtrée éditée) |
+| EVO-031-011 | `src/ui/expression-editor/completion.test.ts` (EVO-031-011) |
+| EVO-031-012 | `evo-031.spec.ts` (source filtrée éditée) |
+| EVO-031-013 | `src/core/validation/dynamic-source.test.ts` (EVO-031-013) ; `evo-031.spec.ts` (« Problèmes ») |
+| EVO-031-014 | `dynamic-source.test.ts` (EVO-031-014) |
+| EVO-031-015 | `dynamic-source.test.ts` (EVO-031-015) |
+| EVO-031-016 | `dynamic-source.test.ts` (EVO-031-016) |
+| EVO-031-017 | `evo-031.spec.ts` (réglage « Présentation ») |
+| EVO-031-018 | `evo-031.spec.ts` (réglage « Présentation », champ de structure) |
+| EVO-031-020 | `evo-031.spec.ts` (réglage « Présentation », icône du nœud) |
+| EVO-031-021 | `evo-031.spec.ts` (réglage « Présentation », icône du champ) |
+| EVO-031-022 | `evo-031.spec.ts` (liste des amicales) |
+| EVO-031-041 | `evo-031.spec.ts` (liste des amicales : entrée vide, réponse absente, obligatoire refusée) |
+| EVO-031-023 | `evo-031.spec.ts` (ordre des entrées) |
+| EVO-031-024 | `evo-031.spec.ts` (ordre des entrées : `optgroup`, groupe vide absent) |
+| EVO-031-025 | `evo-031.spec.ts` (liste des amicales : trait ; UDSP 99 : pas de trait ; ordre des entrées) |
+| EVO-031-026 | `evo-031.spec.ts` (liste des amicales : précision sous la liste) |
+| EVO-031-027 | `evo-031.spec.ts` (liste des amicales : précision masquée et retirée) |
+| EVO-031-028 | `evo-031.spec.ts` (liste des amicales, UDSP 99) |
+| EVO-031-042 | `evo-031.spec.ts` (ordre des entrées : liste sans « Autre ») |
+| EVO-031-029 | `evo-031.spec.ts` (liste des amicales : `ArrowDown`) |
+| EVO-031-030 | `evo-031.spec.ts` (ordre des entrées : mêmes valeurs, groupe, obligatoire qu'en boutons radio) |
+| EVO-031-031 | `evo-031.spec.ts` (champ de structure en liste déroulante) |
+| EVO-031-032 | `evo-031.spec.ts` (réglage « Présentation », passage en choix multiple) |
+| EVO-031-033 | `evo-031.spec.ts` (réglage « Présentation », retour en choix unique) |
+| EVO-031-034 | `filtered-options.test.ts` (EVO-031-034) ; `evo-031.spec.ts` (débogage) |
+| EVO-031-035 | `src/format/presentation.test.ts` (EVO-031-035) |
+| EVO-031-036 | `presentation.test.ts` (EVO-031-036) |
+| EVO-031-037 | `filtered-options.test.ts` (EVO-031-037) |
+| EVO-031-038 | `evo-031.spec.ts` (ordre des entrées : boutons radio ; projet antérieur) |
+| EVO-031-039 | `presentation.test.ts` (EVO-031-039) ; `evo-031.spec.ts` (projet antérieur) |
+| EVO-031-040 | `evo-031.spec.ts` (réglage « Présentation », choix multiple sans réglage) |

@@ -1,7 +1,7 @@
 import { evaluate, evaluateCondition, resolveLabel, type EvalContext, type EvalEnv } from '../expressions';
 import {
   isChoiceGroup, isDynamicEntry, OTHER_VALUE,
-  type ChoiceGroup, type ChoiceItem, type Label, type MultipleChoiceQuestion, type SingleChoiceQuestion,
+  type ChoiceGroup, type ChoiceItem, type Label, type MultipleChoiceQuestion, type Question, type SingleChoiceQuestion,
 } from '../model';
 
 /** Groupe d'une option proposée : identifiant (code, sinon libellé dans la langue par défaut) et intitulé. */
@@ -70,4 +70,15 @@ export function choiceOptions(q: SingleChoiceQuestion | MultipleChoiceQuestion, 
     for (const item of entry.options) deploy(item, group);
   }
   return out;
+}
+
+/**
+ * Débogage (EVO-031) : source de chaque entrée dynamique d'une question (groupes et champs de structure compris) et
+ * nombre d'éléments qu'elle retient dans ce contexte (filtre appliqué, éléments nuls écartés, condition non évaluée).
+ */
+export function dynamicSources(q: Question, ctx: EvalContext, env: EvalEnv = {}): { from: string; count: number }[] {
+  if (q.type === 'structure') return q.fields.flatMap((f) => dynamicSources(f, ctx, env));
+  if (q.type !== 'single' && q.type !== 'multiple') return [];
+  return q.options.flatMap((e) => (isChoiceGroup(e) ? e.options : [e])).filter(isDynamicEntry)
+    .map((e) => ({ from: e.from, count: asList(evaluate(e.from, ctx, env)).filter((x) => x !== null && x !== undefined).length }));
 }

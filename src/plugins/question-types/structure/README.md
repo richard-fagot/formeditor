@@ -12,4 +12,5 @@ Raccourci par défaut : S.
   avec `env.scoped(occurrence)`. Erreurs par chemin `cle[i].champ` (`core/validation`). Précision « Autre » et groupe
   de la sélection d'un champ à choix rangés dans l'occurrence (`champ_other`, `champ_group`), ainsi que le marqueur « Ne sais pas »
   (`champ_nsp`, réponse de `dontKnowAnswer`) et le pays d'un téléphone ou d'une adresse (`champ_pays`, EVO-007) ; synthèse : libellé « Ne sais pas » du champ. Pas d'option « Ne sais pas » sur la structure elle-même.
-- Aperçu : miniature des champs tronquée par « … », mention « × n » si répétable.
+- Aperçu : miniature des champs tronquée par « … », mention « × n » si répétable ; icône de liste déroulante (`dropdown-icon`,
+  info-bulle « Liste déroulante ») sur la ligne d'un champ à choix unique en liste déroulante (EVO-031).

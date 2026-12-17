@@ -98,6 +98,9 @@ contrôles sont actifs).
   `$…`, chemins, opérateurs). Autocomplétion : clés de la portée par préfixe, puis clés dont le libellé contient le mot tapé
   (casse et accents ignorés, EVO-005) ; mot commençant par `$` : 12 fonctions (`$count`, `$exists`, `$not`, `$sum`,
   `$string`, `$number`, `$length`, `$contains`, `$today`, `$addDays`, `$daysBetween`, `$age`) insérées avec `()`.
+  Dans un filtre non refermé (`filterBase`, `completion.ts:28-36` ; EVO-031) : d'abord les champs de l'élément (sous-champs du
+  chemin filtré, noms nus), puis `sys.` et `$$.` ; `$$.` propose les clés des questions (hors variables système) ; `sys.…` et
+  les fonctions `$…` sont traités comme ailleurs.
   Diagnostics en direct (délai 250 ms) : erreur de syntaxe (position), avertissement « Référence inconnue : x » pour un chemin
   non résolu dans la portée. Survol d'une référence `sys.…` : clé, libellé, description (rien dans un littéral).
   Entrée → `onSubmit` ; Échap → quitte le champ. Lecture seule si `readOnly` (formulaire validé, EVO-015 ; lu au montage).
@@ -231,12 +234,30 @@ contrôles sont actifs).
     Monter / Descendre (avec ses options, seulement entre groupes), Supprimer (le groupe et ses options).
   - `other` (« Autre (préciser) », libellé à variantes, précision obligatoire), « Ne sais pas » (après « Autre »).
   - Choix multiple seulement : `minSelected`, `maxSelected` (entiers ≥ 0).
+  - Choix unique seulement (EVO-031) : liste « Présentation » en tête des propriétés (`data-testid="choice-presentation"`) :
+    « Boutons radio (par défaut) » (valeur vide) / « Liste déroulante » ; écrit `presentation: "dropdown"`, ou retire la propriété
+    pour les boutons radio (`index.tsx:58-67`). Même réglage pour un champ de structure à choix unique (mêmes propriétés).
+  - Source d'une entrée dynamique (EVO-031) : référence suivie d'un filtre (`sys.amicales[ud = sys.ud]`) ; le champ « Liste »
+    et la saisie rapide (`$` + texte complet, `quick-lines.ts:8`) la gardent telle que saisie ; l'autocomplétion des expressions
+    `label` / `value` de l'entrée se fait sur les sous-champs de la source, filtre retiré (`itemScope`, `entry-detail.tsx:24-26`).
+- Nœud du logigramme (EVO-031) : un choix unique en liste déroulante porte l'icône `SquareChevronDown`
+  (`data-testid="dropdown-icon"`, info-bulle et `aria-label` « Liste déroulante », `NodeView.tsx:45-50`).
 - Aperçu : ○ (unique) ou ☐ (multiple) par option ; groupe en gras avec ses options indentées dessous ; entrée dynamique
   `<from : label>` ; « ? » après un élément conditionné ; « Autre » puis « Ne sais pas » (italique) en dernier ; 4 lignes au
   plus puis « … ».
 - Prévisualisation : radios (unique) ou cases (multiple) en cartes ; une section titrée (`role="group"`, `aria-label`) par
   groupe visible ; « Autre » après les options, séparée par un trait et hors section **si au moins un groupe est affiché**
   (EVO-017) ; champ de précision sous la liste quand « Autre » est cochée ; « Ne sais pas » en dernier.
+- Liste déroulante (EVO-031, choix unique avec `presentation: "dropdown"`, `choice-select.tsx`) : `<select>` natif
+  (`data-testid="choice-select"`) pleine largeur, entrée vide (sans texte) tant que rien n'est choisi ; options dans l'ordre
+  de `itemsOf`, les groupes visibles en `<optgroup label>` (intertitre non sélectionnable ; un groupe sans option visible
+  n'apparaît pas) ; si « Autre (préciser) » est la dernière entrée : entrée désactivée de tirets `──────────`
+  (`choice-select-rule`, seulement si au moins une entrée la précède) puis « Autre » ; « Ne sais pas » en dernier (après
+  « Autre »). Choisir l'entrée vide : réponse `null` ; choisir « Ne sais pas » : même effet que la case des boutons radio
+  (`onDontKnow(true)`). Le champ de précision (`Input`, `autoFocus`) apparaît juste sous la liste quand « Autre » est choisie ;
+  choisir une autre entrée appelle `onChange` sans précision (précision retirée). Liste vide : l'entrée vide seule, ou l'entrée
+  vide et « Autre » si activée. Valeurs, groupe, contrôles : ceux des boutons radio (mêmes `onChange`, `selectedOf`).
+  Navigation au clavier : celle du `<select>` natif (aucun code propre).
 - Valeur : unique : chaîne (`<clé>_group` = identifiant du groupe, absent hors groupe, `AUTRE` pour « Autre ») ; multiple :
   liste des valeurs dans l'ordre de la sélection, `<clé>_group` = liste parallèle (`""` hors groupe, `AUTRE`) ; rien de coché →
   `null`. « Ne sais pas » : `null` (unique) / `[]` (multiple), `<clé>_group: "NSP"`, `<clé>_nsp: true`. Synthèse :
@@ -252,7 +273,9 @@ contrôles sont actifs).
 - `minSelected` / `maxSelected` (multiple, réponse non vide) : « Choisissez au moins / au plus {0} réponses. » ; « Autre » compte
   comme une sélection.
 - « Ne sais pas » exclusive : cochée → sélection vidée ; cocher une option → marqueur effacé (l'appelant range la réponse).
-- Changement de type unique ↔ multiple : options et `other` conservés ; depuis booléen : `other` conservé, options vides.
+- Changement de type unique ↔ multiple : options et `other` conservés ; depuis booléen : `other` conservé, options vides ;
+  `presentation` n'est jamais reprise (`keep`, `index.tsx:24-27`) : le choix unique recréé n'a pas de réglage (boutons radio).
+- Choix multiple : pas de réglage « Présentation » (liste affichée seulement pour `single`).
 
 **Cas limites gérés**
 - Groupe dont aucune option n'est visible : pas de titre de section (les sections sont construites à partir des choix visibles).
@@ -274,7 +297,7 @@ contrôles sont actifs).
   condition d'affichage `when` (clés sœurs sans préfixe), aide, paramètres propres au type du champ (plugin), contraintes et
   messages. Portée d'autocomplétion des expressions des champs : `structureScope`.
 - Pas d'option « Ne sais pas » sur la structure (retirée par `create`), mais chaque champ peut l'avoir.
-- Aperçu : « × n » si répétable ; `▸ libellé type` par champ, 4 au plus puis « … » ; `<aucun champ>` si vide.
+- Aperçu : « × n » si répétable ; `▸ libellé type` par champ, 4 au plus puis « … » ; `<aucun champ>` si vide ; un champ à choix unique en liste déroulante porte la même icône que le nœud (`dropdown-icon`, info-bulle « Liste déroulante », EVO-031, `structure/index.tsx:38-46`).
 - Prévisualisation : les champs visibles (condition évaluée avec les clés sœurs), chacun avec intitulé, « * » si
   `required === true`, aide, saisie du plugin du champ, messages d'erreur du champ ; répétable : un cadre « #i » par occurrence
   avec « Supprimer » (désactivé au minimum), bouton « Ajouter » (désactivé au maximum) ; occurrences vides ajoutées

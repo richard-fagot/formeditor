@@ -1,4 +1,4 @@
-import { edgeTrace, resolveStep, type RuntimeInput, type Session } from '../../core/runtime';
+import { buildContext, dynamicSources, edgeTrace, resolveStep, type RuntimeInput, type Session } from '../../core/runtime';
 import { tr } from '../../plugin-api';
 import { nodeKind } from '../../registry';
 import { useT } from '../../app/store';
@@ -13,7 +13,10 @@ function stepName(input: RuntimeInput, id: string, uiLang: string): string {
   return step.instances.length ? `${step.instances.map((i) => i.alias).join('.')} · ${kind}` : kind;
 }
 
-/** Débogage : chemin parcouru, conditions des arêtes sortantes de la page courante, valeurs courantes. */
+/**
+ * Débogage : chemin parcouru, conditions des arêtes sortantes de la page courante, options dynamiques de la page
+ * (source et nombre d'éléments retenus, EVO-031), valeurs courantes.
+ */
 export function DebugPanel({ input, session, uiLang }: { input: RuntimeInput; session: Session; uiLang: string }) {
   const t = useT();
   const current = session.history.at(-1)!;
@@ -25,6 +28,7 @@ export function DebugPanel({ input, session, uiLang }: { input: RuntimeInput; se
   const inFragment = step?.fragment && step.instances.length
     ? `${step.instances.map((i) => i.alias).join('.')} (${step.fragment.title[uiLang] ?? step.fragment.title[input.ws.project.defaultLanguage] ?? step.fragment.key})`
     : undefined;
+  const sources = step?.question ? dynamicSources(step.question, buildContext(input, session.answers, current), input.env) : [];
   const h = 'text-[11px] font-semibold uppercase tracking-wider text-slate-400';
   return (
     <div className="space-y-4 text-xs" data-testid="debug-panel">
@@ -65,6 +69,18 @@ export function DebugPanel({ input, session, uiLang }: { input: RuntimeInput; se
           ))}
         </ul>
       </section>
+      {sources.length > 0 && (
+        <section className="space-y-1">
+          <h4 className={h}>{t('preview.dynamicSources')}</h4>
+          <ul className="space-y-0.5">
+            {sources.map((x, i) => (
+              <li key={i} className="break-all" data-testid="debug-dynamic">
+                <code className="text-slate-700">{x.from}</code> → {t('preview.dynamicCount', { n: x.count })}
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
       <section className="space-y-1">
         <h4 className={h}>{t('preview.values')}</h4>
         <pre className="max-h-72 overflow-auto rounded bg-slate-50 p-2 font-mono text-[11px] text-slate-700">

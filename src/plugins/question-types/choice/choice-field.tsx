@@ -1,15 +1,19 @@
 import { OTHER_VALUE } from '../../../core/model';
 import { dontKnowLabel, type FieldProps, type RenderEnv } from '../../../plugin-api';
 import { Input } from '../../../ui-kit';
+import { ChoiceSelect } from './choice-select';
 import { asList, OTHER_LABEL, fits, itemsOf, pickedAnswer, sectionsOf, selectedOf, separatedOther, type Choice } from './selection';
 
 /**
- * Saisie : boutons radio (unique) ou cases à cocher (multiple), en sections par groupe, puis « Autre » avec sa précision,
+ * Saisie : boutons radio (unique, ou liste déroulante si `presentation` l'indique) ou cases à cocher (multiple), en sections par groupe, puis « Autre » avec sa précision,
  * puis « Ne sais pas » (exclusive : la cocher vide la réponse, cocher une autre option la décoche).
  */
-export function ChoiceField({ question, value, other, group, onChange, env, inputId, dontKnow, onDontKnow }: FieldProps<Choice>) {
+export function ChoiceField(props: FieldProps<Choice>) {
+  const { question, value, other, group, onChange, env, inputId, dontKnow, onDontKnow } = props;
   const multiple = question.type === 'multiple';
   const items = itemsOf(question, env);
+  // EVO-031 : choix unique en liste déroulante (seule la présentation change).
+  if (question.type === 'single' && question.presentation === 'dropdown') return <ChoiceSelect {...props} items={items} />;
   const values = multiple ? asList(value) : typeof value === 'string' ? [value] : [];
   const selected = dontKnow ? [] : selectedOf(items, values, multiple ? asList(group) : [group]);
   const hasOther = selected.some((i) => items[i]!.value === OTHER_VALUE);

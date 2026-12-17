@@ -52,6 +52,7 @@ export const ISSUE_MESSAGES: Record<string, LocalizedText> = {
   invalidExpression: { fr: 'Expression invalide « {expr} » : {error}', en: 'Invalid expression "{expr}": {error}' },
   unknownReference: { fr: 'Référence inconnue « {ref} »', en: 'Unknown reference "{ref}"' },
   hiddenField: { fr: 'Champ masqué « {ref} » : il ne sera jamais renseigné', en: 'Hidden field "{ref}": it will never be answered' },
+  dynamicSourceNotList: { fr: 'La source de l’option dynamique n’est pas une liste : {source}', en: 'The source of the dynamic option is not a list: {source}' },
   unknownFilterReference: {
     fr: 'Référence inconnue « {ref} » : dans un filtre, un nom désigne un champ de l’élément ; pour la question « {key} », écrire $$.{key}',
     en: 'Unknown reference "{ref}": in a filter, a name is a field of the item; for the question "{key}", write $$.{key}',

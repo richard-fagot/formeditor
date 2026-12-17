@@ -3,6 +3,7 @@ import { addDays, age, daysBetween, todayIso } from './dates';
 import { rewriteGroupRefs } from './group-ref';
 import { rewriteDontKnowRefs } from './dont-know-ref';
 import { rewriteCountryRefs } from './country-ref';
+import { rewriteSysInFilters } from './sys-filter-ref';
 import type { LocalizedText } from '../model';
 
 /** Environnement d'évaluation (date du jour figée pour les tests et la prévisualisation). */
@@ -63,7 +64,7 @@ function bindings(env: EvalEnv) {
 
 /** Évalue une expression ; lève une erreur en cas d'échec. */
 export function evaluateStrict(expr: string, ctx: EvalContext, env: EvalEnv = {}): unknown {
-  const c = compile(rewriteDontKnowRefs(rewriteGroupRefs(rewriteCountryRefs(expr))));
+  const c = compile(rewriteDontKnowRefs(rewriteGroupRefs(rewriteCountryRefs(rewriteSysInFilters(expr)))));
   if (isError(c)) throw new Error(c.message);
   const value = c.evaluate(ctx, bindings(env));
   return normalize(value);

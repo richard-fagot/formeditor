@@ -161,6 +161,9 @@ Partie de l'inventaire : index, état au commit et conventions dans `docs/EXISTA
 - Si la page est dans un fragment : bandeau « Dans le fragment : » avec le chemin des alias et le titre du fragment (dans la langue de l'interface, sinon la langue par défaut, sinon la clé).
 - Chemin parcouru : historique numéroté, chaque étape désignée par `alias.cle` ou par le type de nœud.
 - Conditions des arêtes sortantes de la page courante, dans l'ordre : cible, nom de sortie, résultat (`true` / `false` / « sinon » / « erreur ») et expression. L'arête retenue est surlignée. En sortie de fragment, les arêtes de l'appelant suivent, sous l'intitulé « Puis, à la sortie du fragment : ».
+- Options dynamiques de la page (EVO-031) : section « Options dynamiques » affichée seulement si la question de la page
+  (structure comprise, champs de structure et groupes compris) a des entrées dynamiques ; une ligne `<from> → n élément(s) retenu(s)`
+  par entrée (`data-testid="debug-dynamic"`), `from` tel que saisi (filtre compris).
 - Valeurs courantes : JSON des réponses et de `sys`.
 
 **Règles de gestion et validations**
@@ -169,7 +172,9 @@ Partie de l'inventaire : index, état au commit et conventions dans `docs/EXISTA
 
 **Cas limites gérés** : aucune arête, message `preview.noCondition` ; fin, trace vide ; profondeur des sorties imbriquées bornée à 50.
 
-**Références** : `src/ui/preview/DebugPanel.tsx`, `src/core/runtime/trace.ts`.
+- `dynamicSources` (`options.ts:79-84`) : évalue `from` dans le contexte de la page, compte les éléments non nuls (filtre appliqué) ; la condition `when` de l'entrée n'est pas évaluée (une entrée masquée est comptée).
+
+**Références** : `src/ui/preview/DebugPanel.tsx:31`, `src/core/runtime/trace.ts`, `src/core/runtime/options.ts`.
 
 ---
 
@@ -243,7 +248,9 @@ Partie de l'inventaire : index, état au commit et conventions dans `docs/EXISTA
 - Sont écartées : les valeurs vides, la valeur `other` et les doublons du couple (groupe, valeur) (`options.ts:46-51`).
 - L'option « Autre (préciser) » n'est pas produite ici ; elle est ajoutée par le plugin et par la validation.
 
-**Cas limites gérés** : une erreur d'évaluation de `from` ne produit aucune option ; les éléments `null` sont ignorés.
+- Source filtrée (EVO-031) : `from` peut être `sys.amicales[ud = sys.ud]` ; seuls les éléments pour lesquels le filtre vaut `true` sont déployés, dans l'ordre ; le filtre est évalué par `evaluate` à chaque appel de `choiceOptions` (donc à chaque affichage de la page). `label` et `value` s'appliquent ensuite à chaque élément retenu. Condition `when` de l'entrée évaluée avant.
+
+**Cas limites gérés** : une erreur d'évaluation de `from` ne produit aucune option ; les éléments `null` sont ignorés ; un filtre qui ne retient rien : aucune option, aucune erreur.
 
 **Références** : `src/core/runtime/options.ts`.
 
@@ -331,13 +338,13 @@ Partie de l'inventaire : index, état au commit et conventions dans `docs/EXISTA
 
 **Règles de gestion et validations**
 - JSONata 1.8, synchrone, compilé avec un cache par texte d'expression (`evaluate.ts:33-45`).
-- Avant évaluation, trois réécritures dans cet ordre : `.pays` en `($exists(P_pays) ? P_pays : P.pays)`, `.groupe` final en `_group`, `.nsp` final en `(P_nsp = true)`. Une expression invalide reste inchangée (`evaluate.ts:66`, `country-ref.ts`, `group-ref.ts`, `dont-know-ref.ts`).
+- Avant évaluation, quatre réécritures dans cet ordre : `sys.…` placé dans un filtre en `$$.sys.…` (EVO-031 : un nom nu d'un filtre est un champ de l'élément, `sys.` y désigne pourtant l'état du système ; seulement si l'expression contient `[` et `sys`), `.pays` en `($exists(P_pays) ? P_pays : P.pays)`, `.groupe` final en `_group`, `.nsp` final en `(P_nsp = true)`. Une expression invalide reste inchangée (`evaluate.ts:67`, `sys-filter-ref.ts`, `country-ref.ts`, `group-ref.ts`, `dont-know-ref.ts`).
 - Fonctions ajoutées : `$today()` (date de `env.today`, sinon date locale du jour), `$addDays(d, n)`, `$daysBetween(a, b)` (arrondi), `$age(naissance)` (âge à `today`) (`evaluate.ts:54-62`, `dates.ts`).
 - Gestion des erreurs : `evaluateStrict` lève une exception ; `evaluate` renvoie `undefined` ; `evaluateCondition` n'est vraie que si le résultat vaut `true`. Les séquences JSONata sont converties en tableaux.
 - Variables système : `sys.<nom>` dans le contexte (`buildContext`).
 - Interpolation : gabarit `{expr}`, où `{{` et `}}` sont des accolades littérales. Les guillemets sont respectés pour trouver l'accolade fermante ; une accolade non fermée est laissée en texte. Valeur affichée : vide si absente, liste jointe par « , », objet en JSON. Une simple référence dont le dernier nom a une mise en forme `env.display` (civilité, téléphone) utilise cette mise en forme (`template.ts`).
 - `resolveLabel` : première variante dont la condition est vraie, sinon `otherwise` ; puis la langue demandée, sinon la langue par défaut, sinon la première disponible ; puis l'interpolation (`label.ts`).
-- Références : `extractReferences` (chemins racines, prolongement par un filtre de tête, `$$.cle` absolu, option `skipExists`), `renameReference`, `checkSyntax` (message et position de fin du jeton).
+- Références : `extractReferences` (chemins racines, prolongement par un filtre de tête, `$$.cle` absolu, `sys.…` d'un filtre tenu pour racine (EVO-031), option `skipExists`), `filterReferences` (chemin, nom et `base` = chemin filtré), `sourcePath` (chemin d'une source sans ses filtres, `undefined` si ce n'est pas un chemin ; EVO-031), `renameReference`, `checkSyntax` (message et position de fin du jeton).
 
 **Cas limites gérés** : une expression non évaluable dans un gabarit donne une chaîne vide ; un chemin `.nsp` vaut toujours vrai ou faux, jamais vide ; un champ de structure nommé `pays` reste lisible grâce au repli.
 

@@ -57,7 +57,7 @@ describe('références', () => {
     expect(extractReferences('(sys.x)[champ]')).toEqual([['sys', 'x']]);
     expect(extractReferences('sys.x[nature = $$.type_sinistre]')).toEqual([['sys', 'x'], ['sys', 'x', 'nature'], ['type_sinistre']]);
     expect(renameReference('sys.x[nature = $$.type_sinistre]', ['type_sinistre'], 'type')).toBe('sys.x[nature = $$.type]');
-    expect(filterReferences('sys.x[champ > 1].autre and a.b')).toEqual([{ path: ['sys', 'x', 'champ'], name: 'champ' }]);
+    expect(filterReferences('sys.x[champ > 1].autre and a.b')).toEqual([{ path: ['sys', 'x', 'champ'], name: 'champ', base: ['sys', 'x'] }]);
     expect(extractReferences("'t' in canaux ? a : b")).toEqual([['canaux'], ['a'], ['b']]);
     expect(extractReferences('temoins[0].nom')).toEqual([['temoins', 'nom']]);
     expect(extractReferences('a = ')).toEqual([]);

@@ -1,5 +1,5 @@
 # Guide utilisateur — Éditeur de questionnaires
-Mis à jour le 2026-12-09 — jusqu'à EVO-030
+Mis à jour le 2026-12-17 — jusqu'à EVO-031
 
 ## Mode d'emploi du guide
 
@@ -375,6 +375,14 @@ Changer de type : sélectionner une question locale (pas une référence de bibl
 - **Passer une question en choix unique** — `U` ou palette « Type : Choix unique ». `[cmd: node.type.single]`
 - **Passer une question en choix multiple** — `M` ou palette « Type : Choix multiple ». Les options sont conservées. `[cmd: node.type.multiple]`
 - **Limiter le nombre de cases cochées** — Choix multiple : « Sélections min. », « Sélections max. ».
+- **Afficher un choix unique en liste déroulante** — Choix unique (question ou champ de structure à choix unique), en tête
+  de la section du type : liste « Présentation », « Boutons radio (par défaut) » ou « Liste déroulante ». Dans le wizard,
+  une liste fermée, avec une entrée vide tant que rien n'est choisi (réponse vide, comme des boutons radio non cochés) ;
+  elle s'ouvre et se parcourt au clavier comme toute liste du navigateur (flèches pour changer d'entrée). Seule la
+  présentation change : valeurs, « Obligatoire », « Obligatoire si… » et expressions sont les mêmes qu'en boutons radio.
+  Dans le logigramme, une icône de liste déroulante (info-bulle « Liste déroulante ») marque le nœud de la question, ou la
+  ligne du champ dans l'aperçu de la structure. Pas de réglage en choix multiple : passer en choix multiple (`M`) supprime
+  le réglage ; revenir en choix unique (`U`) remet « Boutons radio (par défaut) ».
 - Options : voir §7.
 
 ### Booléen
@@ -476,6 +484,14 @@ Concerne le choix unique et le choix multiple. Le booléen n'a pas d'options (§
   `$sys.sinistres` (liste de l'état du système) ou `$couleur_preferee` (réponse précédente). Ses options s'insèrent à cette
   position. Pour une liste d'objets, déplier l'entrée (marquée « (dynamique) ») et remplir « Libellé affiché (expression
   sur chaque élément) » (ex. `date & ' — ' & nature`) et « Valeur retenue (expression sur chaque élément) ».
+- **Filtrer une option dynamique** — Faire suivre la référence d'un filtre entre crochets : `$sys.amicales[ud = sys.ud]`
+  ne propose que les amicales de l'UD de l'utilisateur, dans l'ordre de la liste. Dans le filtre, un nom nu est un champ de
+  l'élément (`ud`), `sys.…` une variable de l'état du système, `$$.cle` une réponse. Aucun élément retenu : l'entrée ne
+  propose rien, sans erreur. « Libellé affiché » et « Valeur retenue » s'appliquent ensuite aux éléments retenus ; la
+  « Condition d'affichage » de l'entrée passe avant le filtre. Le champ « Liste (réponse précédente ou variable système) »
+  montre et édite l'expression complète, filtre compris ; dans le filtre, l'autocomplétion propose d'abord les champs de
+  l'élément, puis `sys.` et `$$.` ; une erreur de syntaxe est soulignée en rouge. Les options sont recalculées à chaque
+  affichage de la page (réponse ou état du système changé).
 - **Écrire une option qui commence par $, #, * ou -** — La saisir `\$…`, `\#…`, `\*…` ou `\-…` dans « Options (une par ligne) ».
 - **Régler une option** — Déplier sa ligne sous le champ des options : « Valeur », libellé multilingue (variantes possibles),
   « Condition d'affichage ». Une entrée dynamique a « Liste (réponse précédente ou variable système) » à la place de la valeur.
@@ -488,6 +504,11 @@ Concerne le choix unique et le choix multiple. Le booléen n'a pas d'options (§
   dynamique dont la condition est fausse n'affiche rien. Une valeur déjà proposée plus haut n'est pas répétée.
 - **Ajouter « Autre (préciser) »** — `A` (logigramme ; palette « Activer « Autre (préciser) » », bascule) ou case « Option
   « Autre (préciser) » ». Affichée en dernier ; ouvre un champ texte dans le wizard. Aussi pour le booléen. `[cmd: node.toggleOther]`
+  En liste déroulante (§6) : la liste propose les options dans l'ordre de saisie, chaque groupe visible en intertitre non
+  sélectionnable au-dessus de ses options (un groupe sans option visible n'apparaît pas), puis un trait, « Autre (préciser) »,
+  puis « Ne sais pas » si activée. Choisir « Autre (préciser) » affiche la précision juste sous la liste (« Précision
+  obligatoire » et `<clé>_other` inchangés) ; choisir ensuite une autre entrée la masque et la vide. Sans aucune option
+  visible (ex. aucune amicale pour l'UD), la liste ne propose que « Autre (préciser) » (sans elle : seulement l'entrée vide).
 - **Régler « Autre (préciser) »** — « Libellé de l'option » (défaut « Autre (préciser) ») et « Précision obligatoire ».
   La précision se lit dans les expressions par `<clé>_other`.
 
@@ -508,7 +529,8 @@ Concerne le choix unique et le choix multiple. Le booléen n'a pas d'options (§
   (à partir de 0) ; `sys.variable`, `sys.liste.champ` : état du système ; `alias.cle` : question d'un fragment appelé avec cet alias (`ident.date_naissance` ; fragment dans un fragment :
   `ident.adresse.ville`) — dans le fragment lui-même, ses questions s'écrivent sans préfixe (`date_naissance`) et celles de
   l'appelant aussi (clés attendues de l'appelant) ;
-  `cle_other` : précision « Autre » ; `$$.cle` : réponse lue depuis la racine (dans un filtre).
+  `cle_other` : précision « Autre » ; `$$.cle` : réponse lue depuis la racine (dans un filtre). Dans un filtre, un nom nu
+  désigne un champ de l'élément, mais `sys.variable` désigne toujours l'état du système : `sys.amicales[ud = sys.ud]`.
 - **Lire le groupe de l'option choisie** — `ma_question.groupe` (choix unique ou multiple, aussi `alias.cle.groupe` (fragment),
   `structure.champ.groupe`) : code du groupe, sinon son libellé dans la langue par défaut ; `AUTRE` si « Autre (préciser) »
   est choisie ; vide pour une option sans groupe. Choix multiple : liste des groupes, dans l'ordre des valeurs cochées.
@@ -788,7 +810,8 @@ Concerne le choix unique et le choix multiple. Le booléen n'a pas d'options (§
 - **Afficher le débogage** — Bouton « Débogage » ou palette : « Chemin parcouru », « Conditions évaluées (page courante) »
   (arête suivie surlignée, `true` / `false` / « sinon » / « erreur »), « Valeurs courantes » (réponses et `sys` ; le groupe
   de l'option choisie apparaît sous `<clé>_group`, « Ne sais pas » sous `<clé>_nsp`, le pays d'un téléphone ou d'une adresse
-  sous `<clé>_pays`, à côté de la valeur normalisée). Sur une page d'un fragment, un bandeau « Dans le fragment : »
+  sous `<clé>_pays`, à côté de la valeur normalisée), « Options dynamiques » (une ligne « source → n élément(s)
+  retenu(s) » par option dynamique de la page ; le nombre applique le filtre, mais pas la « Condition d'affichage » de l'entrée). Sur une page d'un fragment, un bandeau « Dans le fragment : »
   donne le chemin des alias et le nom du fragment ; le chemin parcouru écrit ses questions `alias.cle`. Sur la dernière page
   d'un fragment (ou quand l'arête retenue mène à une sortie nommée), « Puis, à la sortie du fragment : » liste ensuite les
   arêtes du nœud fragment de l'appelant, évaluées avec ses réponses. `[cmd: preview.toggleDebug]`
@@ -832,6 +855,13 @@ ou palette « Problèmes ») ; un clic sur un problème sélectionne le nœud ou
 - **Expression invalide « … » : …** — Erreur de syntaxe → corriger l'expression (guillemets, parenthèses, opérateurs §8).
 - **Référence inconnue « … »** — Clé ou variable inexistante (faute, question supprimée) → corriger le nom ou créer la question / variable.
 - **Référence inconnue « x » : dans un filtre, un nom désigne un champ de l’élément…** → écrire `$$.cle` pour une réponse.
+- **Référence inconnue « udd »** (filtre d'une option dynamique) — Le nom du filtre (`udd`) n'est pas un champ
+  des éléments de la liste (champs déclarés dans « État du système », ou champs de la structure) → corriger le nom. Pour une
+  liste sans champs déclarés, les noms du filtre ne sont pas vérifiés.
+- **La source de l’option dynamique n’est pas une liste : …** — Avertissement : la référence après `$` désigne une question
+  ou une variable dont le type n'est pas une liste (texte, nombre, choix unique…) → viser une liste (variable de type liste,
+  choix multiple, structure). Une question posée après, citée par `$$.cle` dans le filtre, est signalée « … n’est pas posée
+  sur tous les chemins menant ici » comme dans toute expression.
 - **Champ masqué « … » : il ne sera jamais renseigné** — Une expression lit un champ masqué d'une structure de bibliothèque
   (§10) → recocher « affiché » sur la référence, ou retirer le champ de l'expression.
 - **Clé en double « … »** — Deux questions (ou variables) avec la même clé → renommer l'une (« Clé » ou « Nom »).

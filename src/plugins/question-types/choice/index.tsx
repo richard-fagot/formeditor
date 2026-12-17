@@ -1,7 +1,7 @@
 import type { FC } from 'react';
 import { isChoiceGroup, isDynamicEntry, type ChoiceItem, type MultipleChoiceQuestion, type Question, type SingleChoiceQuestion } from '../../../core/model';
 import { dontKnowLabel, previewText, tr, type EditorEnv, type QuestionPropertiesProps, type QuestionTypePlugin } from '../../../plugin-api';
-import { Field, Input } from '../../../ui-kit';
+import { Field, Input, Select } from '../../../ui-kit';
 import { DontKnowEditor } from '../../../ui/expression-editor';
 import { ChoiceField, formatAnswer } from './choice-field';
 import { OptionsEditor } from './options-editor';
@@ -14,6 +14,9 @@ const T = {
   multiple: { fr: 'Choix multiple', en: 'Multiple choice' },
   minSelected: { fr: 'Sélections min.', en: 'Min. selections' },
   maxSelected: { fr: 'Sélections max.', en: 'Max. selections' },
+  presentation: { fr: 'Présentation', en: 'Presentation' },
+  radio: { fr: 'Boutons radio (par défaut)', en: 'Radio buttons (default)' },
+  dropdown: { fr: 'Liste déroulante', en: 'Drop-down list' },
 };
 const MAX_PREVIEW = 4;
 
@@ -52,6 +55,16 @@ function Properties({ question, update, env }: QuestionPropertiesProps<Choice>) 
   const count = (v: string) => (v === '' ? undefined : Math.max(0, Math.trunc(Number(v))));
   return (
     <div className="space-y-3">
+      {question.type === 'single' && (
+        // EVO-031 : présentation du choix unique (absente = boutons radio).
+        <Field label={tr(T.presentation, env.uiLang)}>
+          <Select data-testid="choice-presentation" value={question.presentation ?? ''}
+            onChange={(e) => update({ presentation: e.target.value === 'dropdown' ? 'dropdown' : undefined } as Partial<Choice>)}>
+            <option value="">{tr(T.radio, env.uiLang)}</option>
+            <option value="dropdown">{tr(T.dropdown, env.uiLang)}</option>
+          </Select>
+        </Field>
+      )}
       <OptionsEditor options={question.options} env={env} onChange={(options) => update({ options })} />
       <OtherEditor other={question.other} env={env} onChange={(other) => update({ other })} />
       <DontKnowEditor value={question.dontKnow} onChange={(dontKnow) => update({ dontKnow })} />

@@ -85,6 +85,8 @@ Partie de l'inventaire : index, état au commit et conventions dans `docs/EXISTA
 - Civilité, unité de nombre, libellés de sortie : texte multilingue simple (ni interpolation ni variantes).
 - Noms de pays dépendants de `Intl.DisplayNames` du navigateur (repli : code ISO).
 - Nœuds sortie et fragment : pas de page de prévisualisation propre ; synthèse et Renvoi : pages rendues hors plugin (`ui/preview`).
+- Liste déroulante (EVO-031) : choix unique seulement ; liste native sans recherche ni saisie ; aucun intertitre ni trait propres (`<optgroup>` et entrée désactivée de tirets) ; « Ne sais pas » placé après « Autre » (ordre des boutons radio conservé) ; pas de texte d'invite (entrée vide sans libellé).
+- Source filtrée (EVO-031) : pas de tri des éléments ; filtre non vérifié (noms nus) si la source n'est ni une liste système ni une structure ; `dynamicSources` (Débogage) ne tient pas compte de la condition de l'entrée.
 
 ### 4. Parcours : prévisualisation, moteur, validation, état du système, expressions
 

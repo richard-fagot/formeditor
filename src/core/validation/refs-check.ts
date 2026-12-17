@@ -1,4 +1,4 @@
-import { checkSyntax, extractReferences, filterReferences, templateExpressions, templateReferences, type RefPath } from '../expressions';
+import { checkSyntax, extractReferences, filterReferences, sourcePath, templateExpressions, templateReferences, type RefPath } from '../expressions';
 import { fragmentCallers, OTHER_VALUE, type Graph, type Question, type Workspace } from '../model';
 import {
   collectExpressions, fragmentScope, hiddenFieldPaths, questionnaireScope, questionOfNode, resolvePath, structureScope,
@@ -116,15 +116,24 @@ export function checkReferences(ws: Workspace): Issue[] {
       return !hidden.has(r.join('.'));
     });
     for (const r of hidden) out.push(issue('hiddenField', f.loc.owner, where, { ref: r }));
-    const unknown = f.loc.owner.kind === 'fragment' ? checkExpected(f, refs) : refs.filter((r) => scopes.some((s) => !resolvePath(s, r)));
+    const filters = exprs.flatMap(filterReferences);
+    // EVO-031-014 : champs des éléments inconnus (source qui n'est ni une liste système ni une structure) : noms du filtre non vérifiés.
+    const unchecked = new Set(filters.filter((x) => scopes.some((s) => !itemFieldsKnown(s, x.base))).map((x) => x.path.join('.')));
+    const unknown = (f.loc.owner.kind === 'fragment' ? checkExpected(f, refs) : refs.filter((r) => scopes.some((s) => !resolvePath(s, r))))
+      .filter((r) => !unchecked.has(r.join('.')));
     // Nom d'un filtre qui est une clé de question : suggérer `$$.cle` (racine du contexte).
-    const fromFilter = new Map(exprs.flatMap(filterReferences).map((x) => [x.path.join('.'), x.name]));
+    const fromFilter = new Map(filters.map((x) => [x.path.join('.'), x.name]));
     for (const r of new Set(unknown.map((x) => x.join('.')))) {
       const key = fromFilter.get(r);
       const known = key !== undefined && scopes.every((s) => resolvePath(s, [key]));
-      out.push(known ? issue('unknownFilterReference', f.loc.owner, where, { ref: r, key: key! }) : issue('unknownReference', f.loc.owner, where, { ref: r }));
+      // EVO-031-013 : filtre de la source d'une entrée dynamique → nom nu du filtre (« udd »).
+      const shown = key !== undefined && f.loc.property.endsWith('.from') ? key : r;
+      out.push(known ? issue('unknownFilterReference', f.loc.owner, where, { ref: r, key: key! }) : issue('unknownReference', f.loc.owner, where, { ref: shown }));
     }
     if (unknown.length || hidden.size) continue;
+    if (f.kind === 'expr' && f.loc.property.endsWith('.from') && !isListSource(scopes[0]!, f.text)) {
+      out.push(issue('dynamicSourceNotList', f.loc.owner, where, { source: f.text }));
+    }
     out.push(...checkGuaranteed(ws, f, scopes[0]!, guaranteed, graphs));
   }
   return out;
@@ -183,4 +192,27 @@ function checkRelative(ws: Workspace, f: FoundExpression, where: Partial<Issue>)
   const names = new Set(v.fields.map((x) => x.name));
   const unknown = new Set(refsOf(f).map((r) => r[0]!).filter((n) => !names.has(n)));
   return [...unknown].map((n) => issue('unknownReference', f.loc.owner, where, { ref: `sys.${v.name}.${n}` }));
+}
+
+/**
+ * Champs des éléments connus (EVO-031-014) : liste système (champs déclarés ; sans schéma, tout nom est admis par
+ * `resolvePath`) ou structure. Source inconnue : vérification inchangée (la source elle-même est signalée).
+ */
+function itemFieldsKnown(scope: Scope, base: RefPath): boolean {
+  const info = resolvePath(scope, base);
+  if (!info) return true;
+  return info.kind === 'system' ? info.type === 'list' : info.type === 'structure';
+}
+
+/**
+ * Source d'une entrée dynamique (EVO-031-015) : fausse seulement si son type est connu et n'est pas une liste —
+ * question (hors choix multiple et structure) ou variable système (hors liste) désignée directement, filtre éventuel retiré.
+ */
+function isListSource(scope: Scope, from: string): boolean {
+  const path = sourcePath(from);
+  const info = path ? resolvePath(scope, path) : undefined;
+  if (!path || !info?.type) return true;
+  if (info.kind === 'answer') return info.type === 'multiple' || info.type === 'structure';
+  if (info.kind === 'system' && path.length === 2 && path[0] === 'sys') return info.type === 'list';
+  return true;
 }

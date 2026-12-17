@@ -1,4 +1,5 @@
 import { ArrowDown, ArrowUp, Copy, X } from 'lucide-react';
+import { sourcePath } from '../../../core/expressions';
 import { isDynamicEntry, OTHER_VALUE, type ChoiceItem, type DynamicEntry } from '../../../core/model';
 import type { Scope } from '../../../core/references';
 import { tr, type EditorEnv } from '../../../plugin-api';
@@ -20,9 +21,9 @@ const T = {
   remove: { fr: "Supprimer l'entrée", en: 'Remove entry' },
 };
 
-/** Portée d'une expression évaluée sur chaque élément : les sous-champs de la liste, sans préfixe. */
+/** Portée d'une expression évaluée sur chaque élément : les sous-champs de la liste (filtre retiré, EVO-031), sans préfixe. */
 function itemScope(outer: Scope, from: string): Scope {
-  const prefix = `${from.trim()}.`;
+  const prefix = `${sourcePath(from)?.join('.') ?? from.trim()}.`;
   const scope: Scope = new Map();
   for (const [path, info] of outer) if (path.startsWith(prefix)) scope.set(path.slice(prefix.length), { ...info, path: path.slice(prefix.length) });
   return scope;
