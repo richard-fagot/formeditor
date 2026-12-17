@@ -131,8 +131,11 @@ interface ChoiceBase extends QuestionBase {
   options: ChoiceEntry[];
   other?: OtherOption;
 }
+/** Présentation d'un choix unique (EVO-031) : `dropdown` = liste déroulante ; absente = boutons radio. */
+export type SinglePresentation = 'dropdown';
 export interface SingleChoiceQuestion extends ChoiceBase {
   type: 'single';
+  presentation?: SinglePresentation;
 }
 export interface MultipleChoiceQuestion extends ChoiceBase {
   type: 'multiple';

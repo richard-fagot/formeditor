@@ -24,6 +24,11 @@ JSONata** (1.8, synchrone). Dépend de `core/model`.
   étape de tête prolonge le chemin filtré (`sys.x[champ > 1]` → `['sys','x','champ']`) ; les étapes après la première
   non nommée et les filtres d'une expression non nommée (`(a)[b]`) sont relatifs : ignorés. `$$.cle` est une référence
   racine (`['cle']`), jamais prolongée par un filtre. `filterReferences(expr)` : références issues d'un filtre (avec le nom en cause).
+- Filtres (EVO-031, `sys-filter-ref.ts`) : avant évaluation, tout chemin qui commence par `sys` **dans un filtre** (étape filtrée
+  ou prédicat) est réécrit en `$$.sys…` (racine du contexte) : `sys.amicales[ud = sys.ud]` compare à l'état du système, pas à un champ
+  `sys` de l'élément. Références : un tel chemin est racine (`['sys','ud']`), jamais prolongé par le chemin filtré.
+  `filterReferences` donne aussi `base` (chemin filtré). `sourcePath(expr)` : chemin de noms d'une expression réduite à un chemin,
+  filtres et indices retirés (`['sys','amicales']`), sinon `undefined`.
 - `renameReference(expr, path, newName)` : renomme le dernier segment de `path` dans les chemins racines qui commencent par `path` (filtres compris).
 - Gabarits : `parseTemplate`, `interpolate`, `templateExpressions`, `templateReferences`, `renameInTemplate`, `formatValue`.
 - `resolveLabel(label, {lang, defaultLang}, ctx, env?)` : variante → langue (repli langue par défaut) → interpolation ; `pickText`.
@@ -38,4 +43,4 @@ Objet des réponses par clé + `sys` (état du système) + un objet par alias de
 - JSONata renvoie des « séquences » : `evaluateStrict` les convertit en tableaux simples.
 
 ## Tests
-`expressions.test.ts`, `dont-know.test.ts`, `country.test.ts`.
+`expressions.test.ts`, `dont-know.test.ts`, `country.test.ts`, `sys-filter.test.ts`.

@@ -6,7 +6,7 @@ export {
   start, next, back, goTo, resume, setAnswer, currentStep, prune, projectedSteps, summaryEntries, progress,
   type Session, type SummaryEntry,
 } from './session';
-export { choiceOptions, groupId, type ResolvedOption, type ResolvedGroup } from './options';
+export { choiceOptions, dynamicSources, groupId, type ResolvedOption, type ResolvedGroup } from './options';
 export { suggestionList, filterSuggestions, referencedChoices } from './suggestions';
 export { edgeTrace, type EdgeTrace } from './trace';
 export { passedQuestions, jumpTo } from './outline';

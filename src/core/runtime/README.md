@@ -24,6 +24,9 @@ Dépend de `core/model`, `core/expressions`.
   source absente ou vide : rien ; groupe dont `when` est vraie : ses entrées, chacune marquée `group: { id, label }`).
   Valeurs en chaînes ; vides, `other` et valeurs déjà proposées plus haut **dans le même groupe** écartées.
   `groupId(g, ctx, env)` : code, sinon libellé dans `env.defaultLang`, interpolé.
+  Source filtrée (EVO-031) : `from` = `sys.amicales[ud = sys.ud]` ne déploie que les éléments retenus (réécriture de `sys.` par `core/expressions`).
+- `dynamicSources(question, ctx, env?)` (EVO-031, débogage) : `{ from, count }` par entrée dynamique (groupes et champs de
+  structure compris), `count` = éléments non nuls de la source évaluée (filtre appliqué, `when` non évaluée).
 - `setAnswer(input, s, value, other?, group?)` range le groupe sous `<clé>_group` (`groupPath`) ; `prune` l'efface avec
   la réponse ; `SummaryEntry.group`.
 - « Ne sais pas » (EVO-006) : `setAnswer(…, group?, dontKnow?)` range le marqueur `<clé>_nsp: true` (`dontKnowPath`) ; toute autre

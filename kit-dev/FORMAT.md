@@ -391,6 +391,11 @@ Une valeur vide, `other` ou déjà proposée plus haut dans **le même groupe** 
 statique ou dynamique) est écartée.
 « Autre » (§7.4) vient toujours après toutes les entrées, hors de tout groupe.
 
+**Présentation** (`single` seulement, EVO-031) : `"presentation": "dropdown"` affiche le choix unique en liste
+déroulante dans le formulaire ; absente, il s'affiche en boutons radio. Seule la présentation change : valeurs,
+groupes, « Autre », « Ne sais pas », contrôles et expressions sont identiques. Propriété facultative ajoutée sans
+changement de `formatVersion` (un fichier antérieur reste valide tel quel) ; refusée sur `multiple`.
+
 **Groupes.** Un groupe dont `when` ne vaut pas `true` ne donne rien ; sinon ses entrées sont déployées comme
 ci-dessus, à sa position, chacune rattachée au groupe. `group` est un libellé (§5.2) : multilingue, interpolé,
 à variantes ; il s'affiche comme intitulé de section au-dessus de ses options. Un groupe dont aucune option n'est
@@ -433,6 +438,9 @@ Plusieurs entrées dynamiques peuvent coexister, à n'importe quelle position.
 1. `when` (facultative) est évaluée dans le contexte de la page ; si elle ne vaut pas `true`, l'entrée ne donne rien.
    `from` est évaluée dans le contexte de la page ; une valeur unique est traitée comme une liste d'un
    élément ; une valeur absente ou une liste vide ne donne aucune option (ni erreur).
+   `from` peut être une référence suivie d'un **filtre** (EVO-031) : `sys.amicales[ud = sys.ud]` ne garde que
+   les éléments pour lesquels le filtre vaut `true`, dans l'ordre de la liste ; aucun élément retenu → aucune option.
+   Dans le filtre, un nom nu est un champ de l'élément, `sys.…` l'état du système et `$$.cle` une réponse (§10.5).
 2. Pour chaque élément non nul, `value` puis `label` sont évaluées **avec l'élément pour seul contexte**
    (`date & ' — ' & nature` lit les champs de l'élément ; `$` est l'élément). Sans `value` (`label`),
    l'élément lui-même sert de valeur (de libellé). Un libellé vide prend la valeur.
@@ -729,7 +737,9 @@ Toutes les fonctions standard de JSONata 1.8 sont disponibles (`$string`, `$numb
 **Noms dans un filtre.** Entre crochets, un nom nu désigne un champ de l'élément filtré (sens JSONata) :
 dans `sys.sinistres[nature = 'Vol']`, `nature` est `sys.sinistres.nature`. Pour comparer à une réponse,
 partir de la racine avec `$$` : `sys.sinistres[date <= $$.date_sinistre]`. Hors d'un filtre, `$$.cle`
-équivaut à `cle`.
+équivaut à `cle`. Exception (EVO-031) : dans un filtre, un chemin qui commence par `sys.` désigne toujours l'état
+du système, jamais un champ `sys` de l'élément (`sys.amicales[ud = sys.ud]` équivaut à
+`sys.amicales[ud = $$.sys.ud]`).
 
 ### 10.6 Fonctions ajoutées
 
@@ -864,6 +874,8 @@ en contenir : le moteur cible peut les vérifier à son tour.
 | `invalidExpression` | Expression syntaxiquement invalide. |
 | `unknownReference` | Clé, alias, variable système ou champ inconnu (y compris noms relatifs d'une entrée dynamique tirée d'une liste système). |
 | `unknownFilterReference` | Clé de question écrite nue dans un filtre (écrire `$$.cle`). |
+| `unknownReference` (filtre, EVO-031) | Nom nu d'un filtre absent des champs des éléments filtrés (champs déclarés d'une liste système, champs d'une structure) ; champs inconnus (autre source) : noms non vérifiés. |
+| `dynamicSourceNotList` | Avertissement (EVO-031) : la source (`from`) d'une entrée dynamique désigne une question ou une variable système dont le type n'est pas une liste. |
 | `notGuaranteed` | Référence à une question qui n'est pas posée sur tous les chemins menant à l'expression (sauf dans `$exists(…)` ou dans le texte d'une variante dont la condition la teste). |
 | `duplicateKey`, `invalidKey` | Clé en double ou hors `snake_case` / réservée (§2). |
 | `missingStart`, `unreachable`, `deadEnd` | Départ introuvable, nœud inaccessible (depuis le départ, ou l'entrée d'un fragment), nœud sans sortie qui n'est pas une fin (hors fragment : ses nœuds sans arête sortante sont ses sorties). |

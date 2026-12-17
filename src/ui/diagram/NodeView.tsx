@@ -6,7 +6,7 @@ import { previewText } from '../../plugin-api';
 import { nodeKind, questionType } from '../../registry';
 import { runCommand } from '../../app/commands';
 import { commentKey, commentOf, getGraph, scopeOf, setQuestionLabel, useStore, useT } from '../../app/store';
-import { MessageSquare } from 'lucide-react';
+import { MessageSquare, SquareChevronDown } from 'lucide-react';
 import { usePluginEnv } from '../properties';
 import { Badge, cn } from '../../ui-kit';
 import { useDiagram } from './DiagramContext';
@@ -42,6 +42,12 @@ export const NodeView = memo(function NodeView({ data, selected }: NodeProps & {
         <span data-testid="required-override"><Badge tone="amber" title={t('required.badgeTitle')}>{t('required.badge')}</Badge></span>
       )}
       {question && OTHER_TYPES.includes(question.type) && 'other' in question && question.other && <Badge>{t('node.badgeOther')}</Badge>}
+      {question?.type === 'single' && question.presentation === 'dropdown' && (
+        // EVO-031 : choix unique en liste déroulante.
+        <span data-testid="dropdown-icon" title={t('node.dropdown')} aria-label={t('node.dropdown')} className="inline-flex items-center text-slate-500">
+          <SquareChevronDown className="size-3.5" />
+        </span>
+      )}
       {(isLibraryQuestion(node) || node.kind === 'fragment') && (
         // EVO-013 : double-clic = ouvrir l'objet lié ; `nopan` écarte le zoom du fond, stopPropagation l'édition du nœud.
         // Outline de la prévisualisation (EVO-019, lecture seule) : double-clic sans effet, pas d'info-bulle.

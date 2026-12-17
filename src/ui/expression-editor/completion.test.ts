@@ -72,3 +72,16 @@ describe('systemRefAt (survol)', () => {
     expect(systemRefAt('"a\nb" = sys.profil', 12)).toEqual({ path: 'sys.profil', from: 8, to: 18 }); // chaîne sur deux lignes
   });
 });
+
+describe('completeReferences dans un filtre (EVO-031)', () => {
+  it('EVO-031-011 — champs de l’élément d’abord, puis `sys.` et `$$.`', () => {
+    expect(complete('sys.sinistres[', true)!.options.map((o) => o.label)).toEqual(['nature', 'sys.', '$$.']);
+    expect(labels('sys.sinistres[na')).toEqual(['nature']);
+    expect(labels('sys.sinistres[nature = s')).toEqual(['sys.']);
+    expect(labels('sys.sinistres[nature = sys.p')).toEqual(['sys.prf', 'sys.plafond']);
+    expect(labels('sys.sinistres[nature = $$.n')).toEqual(['$$.nom']);
+    expect(complete('sys.sinistres[nature = $$.n')!.from).toBe(23);
+    // Filtre refermé : autocomplétion ordinaire.
+    expect(labels('sys.sinistres[nature = nom] and n')[0]).toBe('nom');
+  });
+});

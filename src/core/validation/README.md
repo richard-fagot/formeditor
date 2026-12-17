@@ -26,7 +26,9 @@ Dépend de `core/model`, `core/expressions`, `core/references`, `core/runtime` (
 - `checkGraph`, `guaranteedBefore` (analyse « posée sur tous les chemins »), `expectedKeys(ws, fragmentId)` (clés attendues de l'appelant, triées).
 
 ## Vérifications (codes)
-`invalidExpression`, `unknownReference`, `unknownFilterReference` (clé de question nue dans un filtre : `$$.cle` suggéré), `duplicateKey`, `invalidKey`, `unreachable`, `deadEnd`,
+`invalidExpression`, `unknownReference`, `unknownFilterReference` (clé de question nue dans un filtre : `$$.cle` suggéré),
+`dynamicSourceNotList` (EVO-031, avertissement : `from` d'une entrée dynamique — chemin seul, filtre retiré par `sourcePath` — désignant une question
+hors choix multiple et structure, ou une variable `sys.x` hors liste ; type inconnu : rien), `duplicateKey`, `invalidKey`, `unreachable`, `deadEnd`,
 `exitNotConnected`, `unknownExit`, `loopWithoutExit`, `noElse`, `multipleElse`, `notGuaranteed`,
 `missingTranslation`, `libraryMissing`, `missingStart`, `duplicateGroup`, `reservedGroupCode`, `emptyGroup`,
 `implicitExitNotConnected`, `fragmentEntry`, `fragmentNoExit`, `fragmentCycle`, `unusedFragment`, `endInFragment`, `expectedKeyMissing`, `hiddenField`,
@@ -57,3 +59,8 @@ nœud Renvoi (EVO-024, `redirect-check.ts`, `property` = `buttons[i]`) : erreurs
 
 ## Tests
 `validation.test.ts` (l'exemple ne doit produire **aucun** problème), `groups.test.ts`, `dont-know.test.ts`, `contact.test.ts`, `fragments.test.ts`, `hidden-fields.test.ts`, `suggestions.test.ts` (expression des suggestions d'un texte, EVO-016), `redirect.test.ts` (nœud Renvoi, EVO-024).
+
+## Filtres (EVO-031)
+Noms nus d'un filtre vérifiés seulement si les champs des éléments sont connus (`itemFieldsKnown` : liste système, ou structure ;
+la base vient de `filterReferences(…).base`) ; sinon ignorés. `sys.…` dans un filtre est un chemin racine (`core/expressions`).
+Tests : `dynamic-source.test.ts`.

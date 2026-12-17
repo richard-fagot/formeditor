@@ -34,7 +34,15 @@ même dossier : ils partagent l'éditeur d'options et la saisie (DECISIONS.md).
 - Une valeur (ou un couple groupe, valeur) qui n'est plus parmi les options visibles est refusée par `validateAnswer` (`option`).
 - Aperçu du logigramme : ○ / ☐ par option dans l'ordre (« ? » si conditionnée), intitulé de groupe en gras avec ses
   options dessous, `<from : libellé>` pour une entrée dynamique, « Autre » en dernier, tronqué par « … ».
-- Changement de type unique ↔ multiple : entrées et « Autre » conservés.
+- Changement de type unique ↔ multiple : entrées et « Autre » conservés ; `presentation` n'est pas reprise par `create`
+  (choix multiple : supprimée ; retour en choix unique : boutons radio, EVO-031).
+- Présentation (EVO-031) : liste « Présentation » en tête des propriétés du choix unique (`data-testid="choice-presentation"`,
+  aussi pour un champ de structure : même `Properties`) ; `presentation: 'dropdown'`, absente = boutons radio.
+  `choice-select.tsx` : `<select>` natif (`choice-select`), entrée vide (valeur `""` → réponse `null`), options par indice,
+  `optgroup` par groupe visible (`sectionsOf`), « Autre » après une entrée désactivée « ────────── » (`choice-select-rule`,
+  seulement si une entrée la précède), « Ne sais pas » (valeur `nsp` → `onDontKnow(true)`) ; précision « Autre » sous la liste.
+  Mêmes appels `onChange` que les boutons radio.
+- `entry-detail.tsx` : portée du libellé et de la valeur d'une entrée dynamique = sous-champs de `sourcePath(from)` (filtre retiré).
 
 ## Tests
-`reconcile.test.ts`, `groups.test.ts`, `selection.test.ts` ; fumée : `tests/smoke/evo-001.spec.ts`, `tests/smoke/evo-003.spec.ts`, `tests/smoke/evo-017.spec.ts`.
+`reconcile.test.ts`, `groups.test.ts`, `selection.test.ts` ; fumée : `tests/smoke/evo-001.spec.ts`, `tests/smoke/evo-003.spec.ts`, `tests/smoke/evo-017.spec.ts`, `tests/smoke/evo-031.spec.ts`.

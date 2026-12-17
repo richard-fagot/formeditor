@@ -34,7 +34,10 @@ function walk(node: unknown, visit: Visit, skipExists = false): void {
     // Un nom dans un filtre d'une étape de tête prolonge le chemin filtré : `sys.x[champ > 1]` → `sys.x.champ`.
     lead.forEach((step, i) => {
       for (const stage of ((step as unknown as AstNode).stages as AstNode[] | undefined) ?? []) {
-        if (stage.type === 'filter') walk(stage.expr, (inner, f, abs) => (abs ? visit(inner, f, abs) : visit([...lead.slice(0, i + 1), ...inner], i + 1)), skipExists);
+        // `sys.…` dans un filtre : état du système (EVO-031), chemin racine comme `$$.cle`.
+        if (stage.type === 'filter') {
+          walk(stage.expr, (inner, f, abs) => (abs || inner[0]?.value === 'sys' ? visit(inner, f, true) : visit([...lead.slice(0, i + 1), ...inner], i + 1)), skipExists);
+        }
       }
     });
     return;
@@ -58,11 +61,24 @@ export function extractReferences(expr: string, options: { skipExists?: boolean 
   return refs;
 }
 
-/** Références issues d'un filtre (`sys.x[cle > 1]` → `{ path: ['sys','x','cle'], name: 'cle' }`). */
-export function filterReferences(expr: string): { path: RefPath; name: string }[] {
-  const out: { path: RefPath; name: string }[] = [];
-  walk(ast(expr), (steps, f) => f !== undefined && out.push({ path: steps.map((s) => s.value), name: steps[f]!.value }));
+/**
+ * Références issues d'un filtre (`sys.x[cle > 1]` → `{ path: ['sys','x','cle'], name: 'cle', base: ['sys','x'] }`) ;
+ * `base` : chemin filtré (source des éléments).
+ */
+export function filterReferences(expr: string): { path: RefPath; name: string; base: RefPath }[] {
+  const out: { path: RefPath; name: string; base: RefPath }[] = [];
+  walk(ast(expr), (steps, f) => f !== undefined && out.push({ path: steps.map((s) => s.value), name: steps[f]!.value, base: steps.slice(0, f).map((s) => s.value) }));
   return out;
+}
+
+/**
+ * Source d'une entrée dynamique (EVO-031) : chemin de noms d'une expression réduite à un chemin, filtres et indices
+ * retirés (`sys.amicales[ud = sys.ud]` → `['sys','amicales']`) ; `undefined` pour une autre expression ou une syntaxe invalide.
+ */
+export function sourcePath(expr: string): RefPath | undefined {
+  const n = ast(expr) as AstNode | undefined;
+  if (n?.type !== 'path' || !n.steps?.every((s) => s.type === 'name')) return undefined;
+  return n.steps.map((s) => (s as unknown as NameStep).value);
 }
 
 /**
