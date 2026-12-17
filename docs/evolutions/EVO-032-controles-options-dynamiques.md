@@ -1,7 +1,7 @@
 ---
 id: EVO-032
 titre: Contrôles moins stricts sur les options dynamiques
-statut: à faire
+statut: en cours
 version: 1.0
 qualificatif: final
 derniere_exigence: EVO-032-022
