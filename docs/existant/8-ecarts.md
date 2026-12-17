@@ -111,6 +111,11 @@ Fiches lues : EVO-002, EVO-004, EVO-015 (commandes et coque), EVO-022, EVO-023, 
 - **EVO-019** : critères respectés dans le code. Le recentrage suit `focusKey` (longueur de l'historique, étape, clics), l'outline est en lecture seule, les questions hors parcours sont grisées et inactives, les réponses sont conservées lors d'un saut. Une précision n'est pas dans la fiche : sur une page interne à un fragment, c'est le nœud fragment qui est mis en évidence, et il n'est pas cliquable (`Outline.tsx:20, 24`). Ce choix est noté dans l'analyse de la fiche.
 - **EVO-024** : aucun constaté dans cette zone (boutons visibles selon `when`, boutons en erreur affichés et inactifs, messages par `inform`, retour par `goTo` + `returnTo`, « Terminer » selon `isJustBeforeEnd` : `src/ui/preview/Redirect.tsx:21-35, 41`, `Preview.tsx:142, 196-197`).
 - **EVO-021** : aucun constaté pour les questions (même fonction `isRequired` pour l'astérisque et le blocage, même contexte). Limite déjà assumée dans l'analyse de la fiche : les champs de structure gardent un astérisque `required === true` (`occurrences.tsx:74`).
+- **EVO-031** : critères couverts par le code ; écarts relevés :
+  - Rendu Firefox de la liste déroulante (intertitres `optgroup`, trait avant « Autre ») vérifié sous Chromium seulement (déjà dans `docs/ECARTS.md`).
+  - Ordre de la liste : « Autre (préciser) » puis « Ne sais pas » (`choice-select.tsx:38-39`), conforme à EVO-031-023 mais inverse de la mini spec d'origine (arbitrage de l'utilisateur) ; aucun texte d'invite « Choisir… » : entrée vide sans libellé (`choice-select.tsx:33`).
+  - Le trait avant « Autre » est une entrée `disabled` de tirets, comptée comme option par les lecteurs d'écran (`choice-select.tsx:37`).
+  - Débogage : le nombre d'éléments ignore la condition `when` de l'entrée (`options.ts:79-84`), alors que la ligne est affichée pour toute entrée de la page.
 - Croisement avec ECARTS.md : les autres lignes qui touchent la zone sont des écarts de test (EVO-014 messages de format des plugins, EVO-016 unitaire seulement, EVO-019 rendu sans outline), sans écart de comportement visible dans le code.
 
 ### 5. Format JSON (schémas, sérialisation ↔ `docs/FORMAT.md` et fiches)
