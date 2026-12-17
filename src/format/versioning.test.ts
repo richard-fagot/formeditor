@@ -56,30 +56,52 @@ describe('versionning (EVO-022, version 14)', () => {
     expect(validateDocument({ ...lib, fragments: [{ ...lib.fragments[0], version: 1 }] } as never).length).toBeGreaterThan(0);
   });
 
-  it('nom de fichier : <clé> - <version> - <final|provisoire>.json, version vide omise, caractères interdits remplacés', () => {
-    expect(questionnaireFileName({ key: 'blessure', version: '1.0.5' })).toBe('blessure - 1.0.5 - provisoire.json');
-    expect(questionnaireFileName({ key: 'dc', version: '1.0.4', status: 'validated' })).toBe('dc - 1.0.4 - final.json');
-    expect(questionnaireFileName({ key: 'blessure' })).toBe('blessure - provisoire.json');
-    expect(questionnaireFileName({ key: 'blessure', version: '  ' })).toBe('blessure - provisoire.json');
-    expect(questionnaireFileName({ key: 'b', version: '1/2:3*' })).toBe('b - 1_2_3_ - provisoire.json');
+  it('EVO-033-005, EVO-033-011 : nom de fichier <clé> - <version>.json sans statut, version vide omise, caractères interdits remplacés', () => {
+    expect(questionnaireFileName({ key: 'blessure', version: '1.0.5' })).toBe('blessure - 1.0.5.json');
+    const validated: Pick<Questionnaire, 'key' | 'version' | 'status'> = { key: 'dc', version: '1.0.4', status: 'validated' };
+    expect(questionnaireFileName(validated)).toBe('dc - 1.0.4.json');
+    expect(questionnaireFileName({ key: 'blessure' })).toBe('blessure.json');
+    expect(questionnaireFileName({ key: 'blessure', version: '  ' })).toBe('blessure.json');
+    expect(questionnaireFileName({ key: 'b', version: '1/2:3*' })).toBe('b - 1_2_3_.json');
+  });
+
+  it('EVO-033-005, EVO-033-006 : fichier unitaire et mise en page nommés sans statut, validé ou non, nom repris dans projet.json', () => {
+    const files = exportFiles(workspace());
+    const names = files.map((f) => f.name);
+    expect(names).toContain('blessure - 1.0.5.layout.json');
+    expect(names.some((n) => /final|provisoire/.test(n))).toBe(false);
+    expect(JSON.parse(files.find((f) => f.name === 'projet.json')!.text).questionnaires.map((e: { file: string }) => e.file))
+      .toEqual(['blessure - 1.0.5.json', 'dc - 1.0.4.json']);
+  });
+
+  it('EVO-033-010 : des fichiers unitaires nommés selon l\'ancienne convention s\'importent comme avant', () => {
+    const renamed = exportFiles(workspace()).map((f) => ({
+      name: f.name.replace('1.0.5.', '1.0.5 - provisoire.').replace('1.0.4.json', '1.0.4 - final.json'),
+      text: f.text.replace('"blessure - 1.0.5.json"', '"blessure - 1.0.5 - provisoire.json"').replace('"dc - 1.0.4.json"', '"dc - 1.0.4 - final.json"'),
+    }));
+    expect(renamed.map((f) => f.name)).toContain('dc - 1.0.4 - final.json');
+    const res = importFiles(renamed);
+    expect(res.errors).toEqual([]);
+    expect(res.workspace!.questionnaires.map((q) => q.key)).toEqual(['blessure', 'dc']);
+    expect(res.workspace!.layouts.some((l) => l.graph === res.workspace!.questionnaires[0]!.id)).toBe(true);
   });
 
   it('export en fichiers : noms versionnés (projet aligné), version, statut et versions des éléments utilisés', () => {
     const ws = workspace();
     const names = exportFiles(ws).map((f) => f.name);
-    expect(names).toEqual(['projet.json', 'bibliotheque.json', 'blessure - 1.0.5 - provisoire.json', 'blessure - 1.0.5 - provisoire.layout.json', 'dc - 1.0.4 - final.json']);
-    expect(json(ws, 'projet.json').questionnaires.map((e: { file: string }) => e.file)).toEqual(['blessure - 1.0.5 - provisoire.json', 'dc - 1.0.4 - final.json']);
-    const blessure = json(ws, 'blessure - 1.0.5 - provisoire.json');
+    expect(names).toEqual(['projet.json', 'bibliotheque.json', 'blessure - 1.0.5.json', 'blessure - 1.0.5.layout.json', 'dc - 1.0.4.json']);
+    expect(json(ws, 'projet.json').questionnaires.map((e: { file: string }) => e.file)).toEqual(['blessure - 1.0.5.json', 'dc - 1.0.4.json']);
+    const blessure = json(ws, 'blessure - 1.0.5.json');
     expect([blessure.version, blessure.status]).toEqual(['1.0.5', 'draft']);
     expect(blessure.libraryVersions).toEqual({ lq_identite: { version: '2.1.0', status: 'validated' } });
     // Questionnaire validé : versions de référence, même si l'élément a changé depuis.
     ws.library.questions[0]!.version = '2.2.0';
-    expect(json(ws, 'dc - 1.0.4 - final.json').libraryVersions).toEqual({ lq_identite: { version: '2.1.0', status: 'validated' } });
-    expect(json(ws, 'blessure - 1.0.5 - provisoire.json').libraryVersions.lq_identite.version).toBe('2.2.0');
+    expect(json(ws, 'dc - 1.0.4.json').libraryVersions).toEqual({ lq_identite: { version: '2.1.0', status: 'validated' } });
+    expect(json(ws, 'blessure - 1.0.5.json').libraryVersions.lq_identite.version).toBe('2.2.0');
     expect(json(ws, 'bibliotheque.json').questions[0]).toMatchObject({ version: '2.2.0', status: 'validated' });
     // Sans élément utilisé : pas de `libraryVersions`.
     ws.questionnaires[0]!.nodes = [{ kind: 'info', id: 'n1', text: { fr: 'x' } }];
-    expect(json(ws, 'blessure - 1.0.5 - provisoire.json')).not.toHaveProperty('libraryVersions');
+    expect(json(ws, 'blessure - 1.0.5.json')).not.toHaveProperty('libraryVersions');
   });
 
   it('export puis réimport : versions, statuts et versions de référence identiques', () => {

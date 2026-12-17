@@ -1,6 +1,6 @@
 # Existant — fonctionnalités réellement implémentées
 
-État au commit `14a5dbb` (2026-12-17), jusqu'à EVO-032. Format JSON : version 15.
+État au commit `1b95c73` (2026-12-17), jusqu'à EVO-033. Format JSON : version 15.
 
 Inventaire **factuel**, établi par lecture du code source (et non de la spec, du guide ou des fiches EVO).
 Il décrit ce que fait le code, y compris quand cela diffère de la spec ; les différences avec les fiches

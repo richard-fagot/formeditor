@@ -1,6 +1,6 @@
 import { FORMAT_VERSION, newId, uniqueKey } from '../../core/model';
-import { exportBundle, exportFiles, importFiles } from '../../format';
-import { blankWorkspace, useStore, type TabId } from '../store';
+import { exportBundle, exportFiles, importFiles, questionnaireFileName } from '../../format';
+import { activeQuestionnaire, blankWorkspace, useStore, type TabId } from '../store';
 import { makeTranslate } from '../i18n';
 import { confirm, refuse } from '../feedback';
 import { download, pickFiles, slug } from './files';
@@ -45,6 +45,19 @@ export function projectCommands(): Command[] {
       run: () => {
         exportFiles(st().ws).forEach((f, i) => setTimeout(() => download(f.name, f.text), i * 250));
         st().markExported();
+      },
+    },
+    {
+      // EVO-033 : le seul fichier unitaire du questionnaire actif, tel que produit par l'export des fichiers unitaires ;
+      // l'indicateur d'export n'est pas modifié.
+      id: 'questionnaire.downloadFile', label: 'questionnaire.downloadFile', keys: [], scope: 'global',
+      enabled: () => !!activeQuestionnaire(st()),
+      run: () => {
+        const q = activeQuestionnaire(st());
+        if (!q) return;
+        const name = questionnaireFileName(q);
+        const file = exportFiles(st().ws).find((f) => f.name === name);
+        if (file) download(file.name, file.text);
       },
     },
     {

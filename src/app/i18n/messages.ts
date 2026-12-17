@@ -22,6 +22,8 @@ export const MESSAGES = {
   'project.open': { fr: 'Ouvrir / importer…', en: 'Open / import…' },
   'project.export': { fr: 'Exporter (bundle)', en: 'Export (bundle)' },
   'project.exportFiles': { fr: 'Exporter les fichiers unitaires', en: 'Export separate files' },
+  'questionnaire.downloadFile': { fr: 'Télécharger le fichier unitaire', en: 'Download the questionnaire file' },
+  'questionnaire.downloadFileShort': { fr: 'Fichier JSON', en: 'JSON file' },
   'project.unsaved': { fr: 'Modifications non exportées', en: 'Unexported changes' },
   'project.saved': { fr: 'Tout est exporté', en: 'Everything exported' },
   'project.importErrors': { fr: 'Import impossible', en: 'Import failed' },

@@ -125,11 +125,6 @@ function analyse(page: Page, buf: Buffer, probes: { name: string; x: number; y: 
   }, { b64: buf.toString('base64'), header: 2 * MARGIN - 4, probes });
 }
 
-const today = () => {
-  const d = new Date();
-  return `${d.getFullYear()}${String(d.getMonth() + 1).padStart(2, '0')}${String(d.getDate()).padStart(2, '0')}`;
-};
-
 test('EVO-004 : logigramme entier zoomé, thème sombre, titre, 2×, nom du fichier', async ({ page }) => {
   await page.emulateMedia({ colorScheme: 'dark' });
   const errors = await openExample(page);
@@ -154,7 +149,7 @@ test('EVO-004 : logigramme entier zoomé, thème sombre, titre, 2×, nom du fich
   const png = await exportWithEnter(page);
   await expect(dialog).toHaveCount(0);
 
-  expect(png.name).toBe(`Déclarations de sinistre - Déclaration de sinistre - 1.0.5 - provisoire - ${today()}.png`);
+  expect(png.name).toBe('Déclarations de sinistre - Déclaration de sinistre - 1.0.5.png'); // EVO-033-008
   // Tous les nœuds, à 2× la taille à 100 %, marges et en-tête de titre compris.
   const all = await flowGeometry(page, { probes: [{ sel: '[data-edge-label]' }, { sel: '[data-id="n_type"] span', text: '*' }] });
   expect(all.count).toBe(21); // exemple : 19 nœuds + nœud Renvoi et sa fin (EVO-024)

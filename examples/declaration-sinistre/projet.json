@@ -127,11 +127,11 @@
   "questionnaires": [
     {
       "id": "q_declaration",
-      "file": "declaration_sinistre - 1.0.5 - provisoire.json"
+      "file": "declaration_sinistre - 1.0.5.json"
     },
     {
       "id": "q_remboursement",
-      "file": "demande_remboursement - 1.0.4 - final.json"
+      "file": "demande_remboursement - 1.0.4.json"
     }
   ]
 }

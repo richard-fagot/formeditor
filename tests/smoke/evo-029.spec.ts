@@ -59,7 +59,7 @@ test('EVO-029-002 / EVO-029-040 / EVO-029-036 — bouton « Inventaire RGPD » �
   const download = page.waitForEvent('download');
   await button.click();
   const file = await download;
-  expect(file.suggestedFilename()).toBe('declaration_sinistre - 1.0.5 - provisoire - inventaire.xlsx');
+  expect(file.suggestedFilename()).toBe('declaration_sinistre - 1.0.5 - inventaire.xlsx');
   const parts = await xlsx(file);
   expect(parts['xl/workbook.xml']).toMatch(/name="Données"[\s\S]*name="À propos"/);
   const all = Object.values(parts).join('\n');
@@ -78,7 +78,7 @@ test('EVO-029-001 / EVO-029-004 / EVO-029-008 — palette « Exporter l’invent
   await page.getByRole('tab', { name: /Demande de remboursement/ }).click();
   const download = page.waitForEvent('download');
   await palette(page, 'Exporter l’inventaire RGPD');
-  expect((await download).suggestedFilename()).toBe('demande_remboursement - 1.0.4 - final - inventaire.xlsx');
+  expect((await download).suggestedFilename()).toBe('demande_remboursement - 1.0.4 - inventaire.xlsx');
 });
 
 test('EVO-029-006 — raccourci associé dans les Paramètres : lance l’export', async ({ page }) => {
@@ -92,5 +92,5 @@ test('EVO-029-006 — raccourci associé dans les Paramètres : lance l’export
   await page.getByRole('tab', { name: /Déclaration/ }).click();
   const download = page.waitForEvent('download');
   await page.keyboard.press('Shift+Y');
-  expect((await download).suggestedFilename()).toBe('declaration_sinistre - 1.0.5 - provisoire - inventaire.xlsx');
+  expect((await download).suggestedFilename()).toBe('declaration_sinistre - 1.0.5 - inventaire.xlsx');
 });

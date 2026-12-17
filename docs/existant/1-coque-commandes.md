@@ -161,7 +161,7 @@ Partie de l'inventaire : index, état au commit et conventions dans `docs/EXISTA
 **Comportement observable**
 - Sous-onglets « Logigramme » / « Prévisualisation » (bascule par `view.toggle`, raccourci P).
 - En vue Logigramme, barre : « Mise en page automatique » (`view.layout`), « Image » (`view.exportImage`, libellé
-  « Export en cours… » pendant l'export), « Inventaire RGPD » (`questionnaire.exportInventory`, EVO-029, icône tableur, `data-testid="export-inventory"`, `QuestionnaireView.tsx:54-60`), « Commentaires » (`comment.toggleAll`), « Vue côte à côte » (`view.compare`, si
+  « Export en cours… » pendant l'export), « Inventaire RGPD » (`questionnaire.exportInventory`, EVO-029, icône tableur, `data-testid="export-inventory"`, `QuestionnaireView.tsx:54-60`), « Fichier JSON » (`questionnaire.downloadFile`, EVO-033, icône `FileJson`, `data-testid="download-file"`, `QuestionnaireView.tsx:61-67`), « Commentaires » (`comment.toggleAll`), « Vue côte à côte » (`view.compare`, si
   le projet a plus d'un questionnaire, état enfoncé quand active), « Valider le formulaire » ou « Dévalider » selon l'état,
   « Bibliothèque » (panneau latéral, `view.libraryPanel`).
 - Zone : panneau Bibliothèque à gauche (s'il est affiché et sans vue côte à côte), logigramme + panneau Problèmes,
@@ -329,6 +329,7 @@ système, paramètres, image, presse-papiers, commentaires, versions, navigation
 | `view.compare` | Vue côte à côte | — | questionnaire actif et ≥ 2 questionnaires | Voir § Onglet de questionnaire. |
 | `view.exportImage` | Exporter le logigramme en image | X | questionnaire actif en vue Logigramme et non vide | Ouvre le dialogue d'options. |
 | `view.exportImageRun` (masquée) | Exporter l'image avec ces options | — | idem | Arg `{ scope, title }` : mémorise, ferme le dialogue, incrémente `imageRequest`. |
+| `questionnaire.downloadFile` | Télécharger le fichier unitaire | — | questionnaire actif (`activeQuestionnaire`), sinon désactivée | Télécharge un seul fichier : l'entrée de `exportFiles(ws)` nommée `questionnaireFileName(q)` (contenu identique à l'export des fichiers unitaires) ; n'appelle pas `markExported` (`project-commands.ts:50-62`). Bouton « Fichier JSON » en vue Logigramme. |
 | `questionnaire.exportInventory` | Exporter l'inventaire RGPD | — | questionnaire actif (même vide ; vue Logigramme ou non, via la palette) | Génère un xlsx (`write-excel-file/browser`) et le télécharge ; ne modifie ni le store ni l'historique (`inventory-commands.ts:11-23`). |
 | `node.copy` | Copier | Ctrl+C | logigramme affiché, nœuds sélectionnés, aucun texte sélectionné dans la page | Copie dans le presse-papiers interne (lié au projet). |
 | `node.paste` | Coller | Ctrl+V | logigramme affiché et presse-papiers du même projet | Colle au pointeur (ou position arg) ; éléments écartés listés (notice) ; cibles nœud des boutons de renvoi repointées (EVO-024). |
@@ -531,7 +532,7 @@ libellés `src/app/i18n/messages*.ts` ; raccourcis de types `src/plugins/questio
 
 **Comportement observable**
 - Bundle : un fichier `<slug du nom du projet>.bundle.json` (minuscules, sans accents, `_` ; vide → `projet`).
-- Fichiers unitaires : `projet.json`, `bibliotheque.json`, pour chaque questionnaire `<clé> - <version> - <final|provisoire>.json`
+- Fichiers unitaires : `projet.json`, `bibliotheque.json`, pour chaque questionnaire `<clé> - <version>.json` (EVO-033 : sans statut ; version vide → `<clé>.json`)
   puis `<même nom>.layout.json` s'il a une mise en page, `fragment_<clé>.layout.json`, `question_<clé>.layout.json`
   (question de bibliothèque commentée), téléchargés l'un après l'autre (250 ms).
 
@@ -562,7 +563,7 @@ libellés `src/app/i18n/messages*.ts` ; raccourcis de types `src/plugins/questio
   (n nœud(s) et les arêtes entre eux) » (proposé seulement si des nœuds sont sélectionnés), case « Titre du questionnaire
   en en-tête », boutons Annuler / Exporter ; Entrée (hors bouton) lance l'export.
 - Pendant l'export, le bouton affiche « Export en cours… » et est grisé ; le fichier PNG est téléchargé.
-- Nom : `<projet> - <titre du questionnaire> - <version> - <final|provisoire> - AAAAMMJJ.png`.
+- Nom : `<projet> - <titre du questionnaire> - <version>.png` (EVO-033 : sans statut ni date ; version vide → segment omis ; projet vide → `projet`) ; `imageFileName(project, title, { version })` n'a plus de paramètre de date (`image-file.ts`).
 - Titre dessiné (option cochée) : `<titre> — <version> — <Validé|Provisoire>` (statut dans la langue de l'interface),
   dans un bandeau blanc de 48 px au-dessus du logigramme.
 
@@ -592,7 +593,7 @@ libellés `src/app/i18n/messages*.ts` ; raccourcis de types `src/plugins/questio
 
 **Comportement observable**
 - Commande `questionnaire.exportInventory` (« Exporter l'inventaire RGPD », aucun raccourci par défaut, palette) et bouton « Inventaire RGPD » de la barre du logigramme (vue Logigramme seulement, après « Image »), qui lance la commande. Télécharge un xlsx.
-- Nom : `inventoryFileName` = `questionnaireFileName` (`<clé> - <version> - <final|provisoire>.json`) avec « .json » remplacé par « - inventaire.xlsx » (`inventory-file.ts:22-24`) ; même nettoyage des caractères interdits que le JSON.
+- Nom : `inventoryFileName` = `questionnaireFileName` (`<clé> - <version>.json`, EVO-033 : sans statut) avec « .json » remplacé par « - inventaire.xlsx » (`inventory-file.ts:22-24`) ; même nettoyage des caractères interdits que le JSON.
 - Onglet « Données » : ligne d'en-tête figée (`stickyRowsCount: 1`), en gras, retour à la ligne ; 8 colonnes pré-remplies (fond `#D9E1F2`) — Identifiant, Chemin, Intitulé, Type, Obligatoire, Répétable, Donnée personnelle présumée, Description — puis 8 colonnes à compléter (fond `#FFF2CC`, cellules vides, texte libre) — Catégorie de donnée, Donnée sensible (art. 9 / 10), Finalité, Justification (minimisation), Base légale, Durée de conservation, Destinataires, Observations. Largeurs 32 (deux premières) puis 22.
 - Une ligne par donnée (`inventoryRows`, `src/core/model/inventory.ts`) : Identifiant `<clé du questionnaire>/<chemin>` ; Chemin ; Intitulé = texte français de l'intitulé de la question effective, non interpolé (libellé à variantes : texte « sinon » français ; vide sans traduction française) ; Type = nom français du type (`questionType(t).name.fr`, sinon l'identifiant du type) ; Obligatoire = « Oui » / « Non » / « Si : <expression> » (expression vide → « Non ») ; Répétable « Oui » pour un champ de structure répétable, sinon vide ; Donnée personnelle présumée « Oui » pour mail, téléphone, adresse, civilité, sinon vide ; Description.
 - Ligne `<chemin>_other` après la donnée dont « Autre (préciser) » est activé : Intitulé « <intitulé> — Autre (préciser) » (intitulé vide → cellule vide), Type « Texte », Obligatoire = `other.detailRequired`, Répétable et Description de la question.

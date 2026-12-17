@@ -19,7 +19,7 @@ Fichiers unitaires, dans cet ordre :
 
 1. `projet.json` (`PROJECT_FILE`) : le projet, avec `questionnaires[].file` **réécrit** au nom exporté de chaque questionnaire (`files.ts:74`).
 2. `bibliotheque.json` (`LIBRARY_FILE`) : la bibliothèque ; pour chaque question et fragment, clés réordonnées `id, key, version, status` en tête (`deliveredLibrary`, `files.ts:58-61`). Le `status` absent n'est **pas** ajouté.
-3. Pour chaque questionnaire (ordre du projet) : `<clé> - <version> - <final|provisoire>.json` (`questionnaireFileName`, `files.ts:26-29` : version vide → segment omis ; caractères `\ / : * ? " < > |` et de contrôle → `_` ; `final` si `status === "validated"`). Contenu (`deliveredQuestionnaire`, `files.ts:47-51`) :
+3. Pour chaque questionnaire (ordre du projet) : `<clé> - <version>.json` (`questionnaireFileName`, `files.ts:25-28`, EVO-033 : version vide → `<clé>.json` ; caractères `\ / : * ? " < > |` et de contrôle → `_` dans la version ; le statut n'apparaît plus dans le nom). Contenu (`deliveredQuestionnaire`, `files.ts:47-51`) :
    - clés en tête dans l'ordre `formatVersion, kind, id, key, title, description, version, status, validatedAt, libraryVersions` (`QUESTIONNAIRE_HEAD`, l.40), puis les autres dans leur ordre ;
    - `status` toujours écrit (`"draft"` si absent en mémoire) ;
    - `libraryVersions` : si validé, valeurs mémorisées à la validation ; sinon instantané courant `versionSnapshot` (`versioning.ts:46-50` : `{ version: item.version ?? "", status: "validated" | "draft" }` pour chaque question de bibliothèque ou fragment utilisé, récursivement à travers les fragments) ; omis si vide.
@@ -159,7 +159,7 @@ Requis : `formatVersion, kind ("bundle"), project, library, questionnaires[], la
 
 #### Extraits (tirés de `examples/declaration-sinistre/`, abrégés)
 
-`demande_remboursement - 1.0.4 - final.json` :
+`demande_remboursement - 1.0.4.json` :
 
 ```json
 {
@@ -199,7 +199,7 @@ Requis : `formatVersion, kind ("bundle"), project, library, questionnaires[], la
   "defaultExpr": "$today()" }
 ```
 
-`declaration_sinistre - 1.0.5 - provisoire.json`, nœud Renvoi (abrégé) :
+`declaration_sinistre - 1.0.5.json`, nœud Renvoi (abrégé) :
 
 ```json
 { "kind": "redirect", "id": "n_renvoi",
@@ -211,7 +211,7 @@ Requis : `formatVersion, kind ("bundle"), project, library, questionnaires[], la
   "finishLabel": { "fr": "Abandonner", "en": "Give up" } }
 ```
 
-`declaration_sinistre - 1.0.5 - provisoire.layout.json` (abrégé) :
+`declaration_sinistre - 1.0.5.layout.json` (abrégé) :
 
 ```json
 { "formatVersion": 15, "kind": "layout", "graph": "q_declaration",

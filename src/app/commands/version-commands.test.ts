@@ -140,14 +140,14 @@ describe('versionning (EVO-022)', () => {
     expect(versionAlerts(st().ws.library, qn('qd'))).toEqual([]);
   });
 
-  it('export : « blessure - 1.0.5 - provisoire.json » et « dc - 1.0.4 - final.json »', () => {
+  it('export : « blessure - 1.0.5.json » et « dc - 1.0.4.json » (EVO-033-005)', () => {
     show('qb');
     setVersion('1.0.5');
     show('qd');
     setVersion('1.0.4');
     runCommand('questionnaire.validate');
     const names = exportFiles(st().ws).map((f) => f.name);
-    expect(names).toContain('blessure - 1.0.5 - provisoire.json');
-    expect(names).toContain('dc - 1.0.4 - final.json');
+    expect(names).toContain('blessure - 1.0.5.json');
+    expect(names).toContain('dc - 1.0.4.json');
   });
 });

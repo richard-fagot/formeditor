@@ -10,14 +10,14 @@ Catalogue unique des actions utilisateur (spec §4.4). Palette, menus et raccour
   `arg` : paramètre fourni par un bouton ou un champ (onglet, langue, valeur saisie) ; les commandes qui
   l'exigent sont `hidden` (absentes de la palette).
 - `setPastePoint(graphe, position?)` : position du pointeur sur le logigramme (collage, EVO-010).
-- `download(name, texte | Blob)` ; `imageFileName(projet, titre, { version, status }, date)`
-  (`<projet> - <titre> - <version> - <final|provisoire> - AAAAMMJJ.png`, EVO-023 : segments repris de
+- `download(name, texte | Blob)` ; `imageFileName(projet, titre, { version })`
+  (`<projet> - <titre> - <version>.png`, EVO-023, sans statut ni date depuis EVO-033 : segment repris de
   `format/questionnaireFileName`, caractères interdits → `_`), `imageHeading(titre, version, libelléStatut)`
   (`<titre> — <version> — <statut>`, version vide omise), `imageTitle(questionnaire, langue, langueParDéfaut)`
   (`image-file.ts`, fonctions pures).
 
 ## Fichiers
-- `project-commands.ts` : projet (nouveau, ouvrir/importer, exporter ; plus d’ouverture de l’exemple, EVO-026), onglets, palette.
+- `project-commands.ts` : projet (nouveau, ouvrir/importer, exporter ; plus d’ouverture de l’exemple, EVO-026), onglets, palette ; `questionnaire.downloadFile` (EVO-033, « Télécharger le fichier unitaire », onglet de questionnaire actif) : le fichier du questionnaire actif pris dans `exportFiles`, sans `markExported`.
 - `graph-commands.ts` : création chaînée (N, Shift+N, Alt+I/S/F, Alt+R : `node.newRedirect`, nœud Renvoi, EVO-024, questionnaire seulement), types (générés depuis `registry`),
   obligatoire, « Autre », « Ne sais pas » (`node.toggleDontKnow`, sans raccourci), intitulé, condition, relier (`node.connect`, `node.connectTo`), départ, dupliquer,
   supprimer (`node.delete` : nœuds sélectionnés, sinon l'arête sélectionnée).

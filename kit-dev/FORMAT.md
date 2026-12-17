@@ -28,7 +28,7 @@ libellés et interpolation — 6. Nœuds — 7. Questions — 8. Réponses — 9
 | --- | --- | --- | --- |
 | `projet.json` | `project` | Métadonnées, langues, dictionnaire de l'état du système, scénarios, liste des questionnaires. | oui |
 | `bibliotheque.json` | `library` | Questions, fragments et jeux de libellés réutilisables. | oui |
-| `<clé> - <version> - <final\|provisoire>.json` (§4.1) | `questionnaire` | Un questionnaire : nœuds, arêtes, questions locales, références à la bibliothèque. | oui |
+| `<clé> - <version>.json` (§4.1) | `questionnaire` | Un questionnaire : nœuds, arêtes, questions locales, références à la bibliothèque. | oui |
 | `<nom du questionnaire>.layout.json`, `fragment_<clé>.layout.json`, `question_<clé>.layout.json` | `layout` | Positions des nœuds dans l'éditeur et commentaires de révision (version 9, §1.1). | **non** (à ignorer) |
 | `<projet>.bundle.json` | `bundle` | `project`, `library`, `questionnaires[]`, `layouts[]` dans un seul fichier. | oui (même contenu) |
 
@@ -126,7 +126,7 @@ Unicité des clés (l'outil le vérifie, §13) :
 | `defaultLanguage` | Langue de repli (§5.1), présente dans `languages`. |
 | `systemState[]` | Dictionnaire de l'état du système (§3.1). |
 | `scenarios[]` | Jeux de valeurs de l'état du système pour la prévisualisation et les tests (§3.2). |
-| `questionnaires[]` | `{ "id", "file" }` : id du questionnaire et nom de son fichier (`<clé> - <version> - <final\|provisoire>.json`, §4.1). |
+| `questionnaires[]` | `{ "id", "file" }` : id du questionnaire et nom de son fichier (`<clé> - <version>.json`, §4.1). |
 
 ### 3.1 État du système
 
@@ -168,9 +168,9 @@ nommé (« UD avec 2 sinistres », « Contrat résilié »…). Les chemins atte
 
 ### 4.1 Fichier exporté, version et statut (version 14)
 
-- Nom du fichier : `<clé> - <version> - <final|provisoire>.json` (`final` si `status` vaut `"validated"`), par exemple
-  `blessure - 1.0.5 - provisoire.json`, `dc - 1.0.4 - final.json`. Version vide : le segment est omis
-  (`blessure - provisoire.json`) ; caractères interdits dans un nom de fichier (`\ / : * ? " < > |`, caractères de
+- Nom du fichier : `<clé> - <version>.json`, quel que soit `status` (le statut est dans le fichier, pas dans son nom ;
+  EVO-033), par exemple `blessure - 1.0.5.json`, `dc - 1.0.4.json`. Version vide : le segment est omis
+  (`<clé>.json`) ; caractères interdits dans un nom de fichier (`\ / : * ? " < > |`, caractères de
   contrôle) remplacés par `_` (`1/2` → `1_2`). `projet.json` désigne ces noms (`questionnaires[].file`).
 - Le fichier exporté porte toujours `status` (`"draft"` écrit s'il est absent) et, s'il utilise des éléments de
   bibliothèque, `libraryVersions` ; la version et le statut actuels de chaque élément sont dans `bibliotheque.json` (§12).
@@ -875,8 +875,8 @@ en contenir : le moteur cible peut les vérifier à son tour.
 | `unknownReference` | Clé, alias, variable système ou champ inconnu (y compris noms relatifs d'une entrée dynamique tirée d'une liste système). |
 | `unknownFilterReference` | Clé de question écrite nue dans un filtre (écrire `$$.cle`). |
 | `unknownReference` (filtre, EVO-031) | Paramètre `ref` = le nom nu (`udd`) pour le filtre de la source d'une entrée dynamique. Nom nu d'un filtre absent des champs des éléments filtrés (champs déclarés d'une liste système, champs d'une structure) ; champs inconnus (autre source) : noms non vérifiés. |
-| `dynamicSourceNotList` | Avertissement (EVO-031) : la source (`from`) d'une entrée dynamique désigne une question ou une variable système dont le type n'est pas une liste. |
-| `notGuaranteed` | Référence à une question qui n'est pas posée sur tous les chemins menant à l'expression (sauf dans `$exists(…)` ou dans le texte d'une variante dont la condition la teste). |
+| `dynamicSourceNotList` | Avertissement (EVO-031, restreint par EVO-032) : la source (`from`) d'une entrée dynamique désigne une réponse booléen ou adresse, ou une variable système booléen (une valeur unique d'un autre type donne une option). |
+| `notGuaranteed` | Référence à une question qui n'est pas posée sur tous les chemins menant à l'expression (sauf dans `$exists(…)`, dans le texte d'une variante dont la condition la teste, ou dans une entrée de choix dont la condition d'affichage — ou celle de son groupe — est exclue sur chaque chemin où la question n'est pas posée, EVO-032). |
 | `duplicateKey`, `invalidKey` | Clé en double ou hors `snake_case` / réservée (§2). |
 | `missingStart`, `unreachable`, `deadEnd` | Départ introuvable, nœud inaccessible (depuis le départ, ou l'entrée d'un fragment), nœud sans sortie qui n'est pas une fin (hors fragment : ses nœuds sans arête sortante sont ses sorties). |
 | `noElse`, `multipleElse` | Plusieurs arêtes sortantes sans « sinon » ; plusieurs « sinon ». |
@@ -895,7 +895,7 @@ L'exemple fourni ne produit aucun problème.
 
 ## 14. Exemple commenté
 
-`exemple/` : déclaration d'un sinistre par un adhérent connecté (langues `fr`, `en`), et demande de remboursement (`demande_remboursement - 1.0.4 - final.json`, version 7 ; champs masqués, version 8).
+`exemple/` : déclaration d'un sinistre par un adhérent connecté (langues `fr`, `en`), et demande de remboursement (`demande_remboursement - 1.0.4.json`, version 7 ; champs masqués, version 8).
 
 | Fonctionnalité | Où |
 | --- | --- |
@@ -921,8 +921,8 @@ L'exemple fourni ne produit aucun problème.
 | Mail, téléphone, adresse, civilité (version 6) : structure de bibliothèque non utilisée par le questionnaire (civilité obligatoire, téléphone mobile, adresse à vérifier) | `lq_souscripteur` (bibliothèque) |
 | Champs masqués (version 8) : structure `identite` (7 champs, tous obligatoires) réduite à nom, prénom, mail dans une instance ; `{identite.mail}` dans la fin | `q_remboursement` : `n_rappel` → `lq_identite`, `n_fin_remboursement` ; chemins `remboursement_*.json` |
 | Surcharge du caractère obligatoire (version 10, §6.1) : téléphone obligatoire en bibliothèque, rendu facultatif dans un fragment (laissé vide) ; question d'un fragment rendue facultative depuis un questionnaire | `blk_identite_tiers` : `bn_telephone` → `lq_telephone` (chemins `ud_tiers_inconnu.json`, `ud_vol_avec_boucle.json`) ; `q_remboursement` : `n_ident.requiredOverrides` |
-| Formulaire validé (version 11) : `status: "validated"`, `validatedAt` ; la déclaration de sinistre reste non validée | `demande_remboursement - 1.0.4 - final.json` |
-| Versions (version 14) : questionnaire validé `1.0.4` et ses versions de référence (fragment et structure validés) ; déclaration provisoire `1.0.5` avec les versions actuelles des éléments utilisés (tous validés) ; structure de bibliothèque provisoire `0.1.0` (`lq_souscripteur`, non utilisée) | `demande_remboursement - 1.0.4 - final.json`, `declaration_sinistre - 1.0.5 - provisoire.json` : `libraryVersions` ; `bibliotheque.json` : `version`, `status` |
+| Formulaire validé (version 11) : `status: "validated"`, `validatedAt` ; la déclaration de sinistre reste non validée | `demande_remboursement - 1.0.4.json` |
+| Versions (version 14) : questionnaire validé `1.0.4` et ses versions de référence (fragment et structure validés) ; déclaration provisoire `1.0.5` avec les versions actuelles des éléments utilisés (tous validés) ; structure de bibliothèque provisoire `0.1.0` (`lq_souscripteur`, non utilisée) | `demande_remboursement - 1.0.4.json`, `declaration_sinistre - 1.0.5.json` : `libraryVersions` ; `bibliotheque.json` : `version`, `status` |
 | Nœud Renvoi (version 15, §6.2) : bris de matériel associatif renvoyé vers la demande de remboursement (cible questionnaire, deux toggles) ou vers le type de sinistre à rectifier (cible nœud), bouton Terminer « Abandonner » | `n_renvoi`, `n_fin_renvoi`, arête `e_type_renvoi` (aucun chemin attendu ne l'emprunte) |
 | Suggestions d'un champ texte (version 12) : nom d'une victime, suggestion tirée du nom de l'assuré (`$substringAfter(sys.nom_assure, ' ')`, valeur unique) | `n_victimes` : champ `nom` |
 
@@ -995,5 +995,5 @@ sont documentés ici. Version actuelle : **15**.
 | 11 | État de validation d'un questionnaire (EVO-015) : `status?` (`"draft"` \| `"validated"`) et `validatedAt?` (date). | Aucune transformation (propriétés absentes = non validé) ; seul `formatVersion` change. |
 | 12 | Suggestions d'un champ texte (EVO-016) : `suggestions?` (expression renvoyant une liste, §7.9). | Aucune transformation (propriété absente = pas de suggestions) ; seul `formatVersion` change. |
 | 13 | Suppression du type `tristate` et des jeux de libellés `kind: "tristate"` (EVO-018) : « oui / non / ne sait pas » = `boolean` avec `dontKnow` (§7.7). | Chaque question ou champ `tristate` devient `boolean` avec `dontKnow` (gardé s'il existait, sinon `{}`) ; `default: "unknown"` est retiré ; chaque jeu `tristate` devient `boolean` sans `unknown`. Les expressions ne sont **pas** réécrites : `cle = "unknown"` devient faux pour toute réponse, à remplacer par `cle.nsp`. |
-| 14 | Versionning (EVO-022) : `version?` (texte libre) et `libraryVersions?` (id → `{ version, status }`) d'un questionnaire ; `version?` et `status?` (`"draft"` \| `"validated"`) d'une question et d'un fragment de bibliothèque ; nom du fichier exporté `<clé> - <version> - <final\|provisoire>.json` (§4.1). | Aucune transformation (version vide, élément provisoire, référence vide : aucune alerte) ; seul `formatVersion` change. |
+| 14 | Versionning (EVO-022) : `version?` (texte libre) et `libraryVersions?` (id → `{ version, status }`) d'un questionnaire ; `version?` et `status?` (`"draft"` \| `"validated"`) d'une question et d'un fragment de bibliothèque ; nom du fichier exporté `<clé> - <version> - <final\|provisoire>.json` (§4.1), devenu `<clé> - <version>.json` (EVO-033, sans changement de format ; les fichiers nommés selon l'ancienne convention s'importent). | Aucune transformation (version vide, élément provisoire, référence vide : aucune alerte) ; seul `formatVersion` change. |
 | 15 | Nœud Renvoi `kind: "redirect"` (EVO-024, §6.2) : `title?`, `text`, `buttons[]` (`label`, `target?` = `{ questionnaire, prefill, replace }` ou `{ node }`, `when?`), `finishLabel?` ; codes de vérification du §13. | Aucune transformation (un document antérieur n'a pas de nœud Renvoi) ; seul `formatVersion` change. |

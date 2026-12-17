@@ -1,4 +1,4 @@
-import type { ItemStatus, LocalizedText } from '../../core/model';
+import type { LocalizedText } from '../../core/model';
 import { questionnaireFileName } from '../../format';
 
 // Nom du fichier de l'image du logigramme (EVO-004, spec §6.4). Fonctions pures.
@@ -12,25 +12,18 @@ export function safeFileName(s: string): string {
   return s.replace(FORBIDDEN, '_').replace(/\s+/g, ' ').trim().replace(/[ .]+$/, '');
 }
 
-/** Date locale `AAAAMMJJ`. */
-export function stamp(d: Date): string {
-  const p = (n: number) => String(n).padStart(2, '0');
-  return `${d.getFullYear()}${p(d.getMonth() + 1)}${p(d.getDate())}`;
-}
-
-/** Version et statut du questionnaire exporté (EVO-023). */
+/** Version du questionnaire exporté (EVO-023) ; le statut ne figure plus dans le nom (EVO-033). */
 export interface ImageVersion {
   version?: string;
-  status?: ItemStatus;
 }
 
 /**
- * `<projet> - <questionnaire> - <version> - <final|provisoire> - AAAAMMJJ.png` (EVO-023) ; version vide → segment omis ;
- * nom de projet vide → `projet`. Segments version et statut repris de `questionnaireFileName` (EVO-022).
+ * `<projet> - <questionnaire> - <version>.png` (EVO-023, EVO-033 : sans statut ni date) ; version vide → segment omis ;
+ * nom de projet vide → `projet`. Segment version repris de `questionnaireFileName` (EVO-022).
  */
-export function imageFileName(project: string, title: string, q: ImageVersion, date: Date): string {
-  const name = questionnaireFileName({ key: safeFileName(title) || 'questionnaire', version: q.version, status: q.status });
-  return `${safeFileName(project) || 'projet'} - ${name.replace(/\.json$/, '')} - ${stamp(date)}.png`;
+export function imageFileName(project: string, title: string, q: ImageVersion): string {
+  const name = questionnaireFileName({ key: safeFileName(title) || 'questionnaire', version: q.version });
+  return `${safeFileName(project) || 'projet'} - ${name.replace(/\.json$/, '')}.png`;
 }
 
 /** Titre dessiné (EVO-023) : `<titre> — <version> — <statut>`, version vide omise ; `statusLabel` dans la langue de l'interface. */

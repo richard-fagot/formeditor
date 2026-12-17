@@ -16,8 +16,8 @@ export const NOTICE = 'Document d’amorce généré par l’éditeur : les colo
 export const FILLED_COLOR = '#D9E1F2';
 export const TODO_COLOR = '#FFF2CC';
 
-/** `<clé> - <version> - <final|provisoire> - inventaire.xlsx` : nom du JSON exporté (EVO-022), « .json » remplacé. */
-export function inventoryFileName(q: Pick<Questionnaire, 'key' | 'version' | 'status'>): string {
+/** `<clé> - <version> - inventaire.xlsx` : nom du JSON exporté (EVO-022, EVO-033), « .json » remplacé. */
+export function inventoryFileName(q: Pick<Questionnaire, 'key' | 'version'>): string {
   return questionnaireFileName(q).replace(/\.json$/, ' - inventaire.xlsx');
 }
 

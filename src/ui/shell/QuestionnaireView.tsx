@@ -1,5 +1,5 @@
 import { useMemo } from 'react';
-import { BadgeCheck, BookOpen, Columns2, FileSpreadsheet, ImageDown, MessageSquare, Network } from 'lucide-react';
+import { BadgeCheck, BookOpen, Columns2, FileJson, FileSpreadsheet, ImageDown, MessageSquare, Network } from 'lucide-react';
 import { isValidated } from '../../core/model';
 import { useStore, useT, type GraphRef } from '../../app/store';
 import { useIssues } from '../../app/issues';
@@ -56,6 +56,13 @@ export function QuestionnaireView({ id }: { id: string }) {
             className="flex items-center gap-1 rounded px-2 py-1 text-xs text-slate-500 hover:bg-slate-100"
             onClick={() => runCommand('questionnaire.exportInventory')}>
             <FileSpreadsheet className="size-3.5" />{t('inventory.short')}
+          </button>
+        )}
+        {view === 'diagram' && (
+          <button type="button" data-testid="download-file" title={t('questionnaire.downloadFile')}
+            className="flex items-center gap-1 rounded px-2 py-1 text-xs text-slate-500 hover:bg-slate-100"
+            onClick={() => runCommand('questionnaire.downloadFile')}>
+            <FileJson className="size-3.5" />{t('questionnaire.downloadFileShort')}
           </button>
         )}
         {view === 'diagram' && (

@@ -17,11 +17,6 @@ async function open(page: Page) {
   return errors;
 }
 
-const today = () => {
-  const d = new Date();
-  return `${d.getFullYear()}${String(d.getMonth() + 1).padStart(2, '0')}${String(d.getDate()).padStart(2, '0')}`;
-};
-
 /** Ouvre le dialogue d'export, règle la case titre, exporte ; nom du fichier et nombre de pixels sombres de l'en-tête. */
 async function exportImage(page: Page, title: boolean) {
   await page.getByTestId('export-image').click();
@@ -47,28 +42,28 @@ async function exportImage(page: Page, title: boolean) {
   return { name: d.suggestedFilename(), headerInk };
 }
 
-test('EVO-023 : nom du fichier image avec version et statut, titre selon l’option', async ({ page }) => {
+test('EVO-023, EVO-033-008, EVO-033-009, EVO-033-011 : nom du fichier image avec version, sans statut ni date, titre selon l’option', async ({ page }) => {
   const errors = await open(page);
   const version = page.getByTestId('properties').getByLabel('Version');
 
-  // Provisoire en 1.0.5, titre coché : version et statut dans le nom, titre dessiné.
+  // Provisoire en 1.0.5, titre coché : version dans le nom (ni statut ni date), titre dessiné.
   const draft = await exportImage(page, true);
-  expect(draft.name).toBe(`Déclarations de sinistre - Déclaration de sinistre - 1.0.5 - provisoire - ${today()}.png`);
+  expect(draft.name).toBe('Déclarations de sinistre - Déclaration de sinistre - 1.0.5.png');
   expect(draft.headerInk).toBeGreaterThan(100);
 
   // Caractère interdit dans la version, titre décoché : `_` dans le nom, aucun titre.
   await version.fill('1/2');
   const slash = await exportImage(page, false);
-  expect(slash.name).toBe(`Déclarations de sinistre - Déclaration de sinistre - 1_2 - provisoire - ${today()}.png`);
+  expect(slash.name).toBe('Déclarations de sinistre - Déclaration de sinistre - 1_2.png');
   expect(slash.headerInk).toBe(0);
 
   // Version vide : segment omis.
   await version.fill('');
-  expect((await exportImage(page, false)).name).toBe(`Déclarations de sinistre - Déclaration de sinistre - provisoire - ${today()}.png`);
+  expect((await exportImage(page, false)).name).toBe('Déclarations de sinistre - Déclaration de sinistre.png');
 
-  // Questionnaire validé en 1.0.4 : `- 1.0.4 - final -`.
+  // Questionnaire validé en 1.0.4 : ni `final` ni date.
   await page.getByRole('tab', { name: /Demande de remboursement/ }).click();
   await expect(version).toHaveValue('1.0.4');
-  expect((await exportImage(page, true)).name).toContain(' - 1.0.4 - final - ');
+  expect((await exportImage(page, true)).name).toBe('Déclarations de sinistre - Demande de remboursement - 1.0.4.png');
   expect(errors).toEqual([]);
 });

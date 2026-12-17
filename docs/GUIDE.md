@@ -1,5 +1,5 @@
 # Guide utilisateur — Éditeur de questionnaires
-Mis à jour le 2026-12-17 — jusqu'à EVO-032
+Mis à jour le 2026-12-17 — jusqu'à EVO-033
 
 ## Mode d'emploi du guide
 
@@ -59,23 +59,29 @@ Mis à jour le 2026-12-17 — jusqu'à EVO-032
 - **Exporter le projet** — `Ctrl+S` (actif même pendant une saisie), « Fichier > Exporter le bundle » ou palette « Exporter (bundle) ». Télécharge
   `<nom_du_projet>.bundle.json`, qui contient tout (questionnaires, bibliothèque, mises en page et commentaires de révision). `[cmd: project.export]`
 - **Exporter les fichiers unitaires** — « Fichier > Exporter les fichiers unitaires »
-  ou palette. Télécharge `projet.json`, `bibliotheque.json` et, par questionnaire, `<clé> - <version> - <final|provisoire>.json`
-  (ex. `blessure - 1.0.5 - provisoire.json`, `dc - 1.0.4 - final.json` ; sans version : `blessure - provisoire.json` ;
+  ou palette. Télécharge `projet.json`, `bibliotheque.json` et, par questionnaire, `<clé> - <version>.json`, validé ou non
+  (ex. `blessure - 1.0.5.json`, `dc - 1.0.4.json` ; sans version : `blessure.json` ;
   un caractère interdit dans un nom de fichier, comme `/`, devient `_`) et sa mise en page au même nom en `.layout.json`,
   `fragment_<clé>.layout.json` par fragment, `question_<clé>.layout.json` par question de bibliothèque commentée. Les commentaires
   de révision (§16) ne sont que dans les `.layout.json`, que l'équipe de dev ignore ; le navigateur peut demander d'autoriser les téléchargements multiples.
   Chaque fichier de questionnaire contient sa version, son statut et la version et le statut des éléments de bibliothèque
-  qu'il utilise (section 18). `[cmd: project.exportFiles]`
+  qu'il utilise (section 18). Aucun nom de fichier téléchargé ne contient le statut ni la date. Des fichiers nommés selon
+  l'ancienne convention (`… - final.json`, `… - provisoire.json`) s'importent comme les autres. `[cmd: project.exportFiles]`
+- **Télécharger le fichier unitaire d'un questionnaire** — Onglet d'un questionnaire : bouton « Fichier JSON » de la barre
+  de la vue Logigramme, ou palette « Télécharger le fichier unitaire » ; aucun raccourci par défaut. Télécharge le seul
+  fichier `<clé> - <version>.json` du questionnaire, identique à celui de « Exporter les fichiers unitaires » (sans mise en
+  page ni bibliothèque). La pastille « Modifications non exportées » / « Tout est exporté » ne change pas. Indisponible
+  hors d'un onglet de questionnaire. `[cmd: questionnaire.downloadFile]`
 - **Livrer aux développeurs** — Exporter les fichiers unitaires et joindre `projet.json`, `bibliotheque.json` et les
-  fichiers des formulaires **validés** (`… - final.json`, §17), sans les `.layout.json`. Pour ne livrer que ce qui a
+  fichiers des formulaires **validés** (§17 ; le statut figure dans le fichier, pas dans son nom), sans les `.layout.json`. Pour ne livrer que ce qui a
   changé, joindre ceux dont la version a changé depuis la dernière livraison (section 18). Y joindre la documentation du format : dans le
   dépôt de l'outil, `npm run kit-dev` crée le répertoire `kit-dev/` (`FORMAT.md`, `schemas/`, `exemple/`, `LISEZMOI.md`) ;
   relancé, il le remplace.
 - **Exporter l'inventaire RGPD** — Onglet d'un questionnaire (provisoire ou validé) : bouton « Inventaire RGPD » de la barre
   de la vue Logigramme (à côté de « Image »), ou palette « Exporter l'inventaire RGPD » ; aucun raccourci par défaut (à
   associer dans les Paramètres, §14). Indisponible sur un fragment, la Bibliothèque, l'État du système, les Paramètres et les
-  Commentaires. Télécharge `<clé> - <version> - <final|provisoire> - inventaire.xlsx` (même nom que le fichier JSON du
-  questionnaire, ex. `declaration_sinistre - 1.0.5 - provisoire - inventaire.xlsx` ; sans version, segment omis). Le fichier
+  Commentaires. Télécharge `<clé> - <version> - inventaire.xlsx` (même nom que le fichier JSON du
+  questionnaire, ex. `declaration_sinistre - 1.0.5 - inventaire.xlsx` ; sans version, segment omis ; statut dans l'onglet « À propos »). Le fichier
   sert d'amorce au registre des traitements : à envoyer au DPO, qui complète les colonnes RGPD ; l'éditeur ne qualifie rien.
   - Onglet « Données » : une ligne par donnée capturée, dans l'ordre de parcours du logigramme depuis le départ (profondeur
     d'abord, arêtes sortantes dans leur ordre, chaque question une fois ; les questions non atteignables à la fin, dans
@@ -213,10 +219,10 @@ Mis à jour le 2026-12-17 — jusqu'à EVO-032
   questionnaire en en-tête » (cochée par défaut) ; `Entrée` ou « Exporter » lance l'export (« Export en cours… » pendant
   la capture). L'image PNG contient tout le logigramme quels que soient le zoom et la portion visible, tel qu'affiché
   (aperçus, conditions, badges), sans contrôles, fond quadrillé, poignées ni surbrillance de sélection ; fond blanc,
-  marge, résolution 2×. Fichier téléchargé : `<projet> - <questionnaire> - <version> - <final|provisoire> - AAAAMMJJ.png`
-  (titre dans la langue des contenus affichée ; segment version omis si la version est vide ; `final` / `provisoire`
-  comme pour le fichier JSON ; `\ / : * ? " < > |` remplacés par `_`), par exemple
-  `sinistres - blessure - 1.0.5 - provisoire - 20261014.png`. Titre dessiné en en-tête (case cochée) :
+  marge, résolution 2×. Fichier téléchargé : `<projet> - <questionnaire> - <version>.png`
+  (titre dans la langue des contenus affichée ; segment version omis si la version est vide ; ni statut ni date ;
+  `\ / : * ? " < > |` remplacés par `_`), par exemple
+  `sinistres - blessure - 1.0.5.png`. Titre dessiné en en-tête (case cochée) :
   « <titre> — <version> — <statut> », statut « Validé » ou « Provisoire » dans la langue de l'interface, version omise si
   elle est vide ; case décochée : aucun titre. Les choix sont retenus dans le navigateur. Disponible dans la
   vue Logigramme d'un questionnaire non vide (pas pour un fragment ni la vue côte à côte).
@@ -337,7 +343,7 @@ libres » et « Description (pour l’équipe de dev) ». Chaque saisie est enre
 - **Décrire la question pour l'équipe de dev** — Section « Description (pour l’équipe de dev) » : texte libre, exporté, jamais affiché.
 - **Modifier les propriétés du questionnaire** — Rien sélectionné (clic dans le vide) ou palette « Propriétés du questionnaire » :
   « Version » et statut (section 18), « Titre du questionnaire » (nom de l'onglet), « Clé du questionnaire » (début du nom
-  du fichier exporté, affiché dessous, ex. `sinistre - 1.0.0 - provisoire.json`),
+  du fichier exporté, affiché dessous, ex. `sinistre - 1.0.0.json`),
   « Description (pour l’équipe de dev) ». `[cmd: questionnaire.properties]` `[cmd: questionnaire.setTitle]`
   `[cmd: questionnaire.rename]` `[cmd: questionnaire.setDescription]`
 
@@ -1066,6 +1072,7 @@ Sans version, tout fonctionne comme avant, sauf la validation (refusée) et le s
 | Ouvrir / importer… | `Ctrl+O` | `project.open` |
 | Exporter (bundle) | `Ctrl+S` | `project.export` |
 | Exporter les fichiers unitaires | — | `project.exportFiles` |
+| Télécharger le fichier unitaire | — | `questionnaire.downloadFile` |
 | Nouveau questionnaire | — | `questionnaire.new` |
 | Bibliothèque | — | `tab.library` |
 | État du système | — | `tab.system` |
