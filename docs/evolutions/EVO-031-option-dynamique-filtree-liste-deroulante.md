@@ -192,7 +192,7 @@ l'entrée non appliquée ; champs de structure évalués dans le contexte de la 
 | EVO-031-012 | `evo-031.spec.ts` (source filtrée éditée) |
 | EVO-031-013 | `src/core/validation/dynamic-source.test.ts` (EVO-031-013) ; `evo-031.spec.ts` (« Problèmes ») |
 | EVO-031-014 | `dynamic-source.test.ts` (EVO-031-014) |
-| EVO-031-015 | `dynamic-source.test.ts` (EVO-031-015) |
+| EVO-031-015 | abrogée (v1.1) : test réécrit dans `dynamic-source.test.ts` sous EVO-032-001 à 004 |
 | EVO-031-016 | `dynamic-source.test.ts` (EVO-031-016) |
 | EVO-031-017 | `evo-031.spec.ts` (réglage « Présentation ») |
 | EVO-031-018 | `evo-031.spec.ts` (réglage « Présentation », champ de structure) |
